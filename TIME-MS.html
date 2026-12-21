@@ -1075,7 +1075,7 @@ input[type="number"] { -moz-appearance: textfield; }
       <div class="modal-hdr-left">
         <span class="modal-hdr-icon">⚙️</span>
         <span class="modal-hdr-title" id="lblSettingHdr">設定（基本設定・コース一覧）</span>
-        <span class="modal-hdr-ver" id="appVersionBadge">v1.51</span>
+        <span class="modal-hdr-ver" id="appVersionBadge">v1.52</span>
       </div>
       <button type="button" class="modal-close" id="btnCloseSetting">✕</button>
     </div>
@@ -1189,7 +1189,7 @@ input[type="number"] { -moz-appearance: textfield; }
 
     <!-- モーダルフッター -->
     <div class="modal-ftr">
-      <span class="modal-ftr-ver" id="appVersionFooter">V1.51</span>
+      <span class="modal-ftr-ver" id="appVersionFooter">V1.52</span>
       <button type="button" class="btn-reset-main" id="btnResetMain" onclick="resetToDefaults()">初期値</button>
       <button type="button" class="btn-save-main" id="btnSaveMain" onclick="saveAllSettings()">設定を保存して閉じる</button>
     </div>
@@ -1200,7 +1200,7 @@ input[type="number"] { -moz-appearance: textfield; }
      JavaScript ロジック部（v1.41）
 ============================================================ -->
     <script>
-var APP_VERSION = "V1.51";
+var APP_VERSION = "V1.52";
 document.getElementById('appVersionFooter').textContent = APP_VERSION;
 var currentLang = 'ja';
 var STORAGE_KEY = "TIME_MANAGER_SETTINGS_V1";
@@ -1780,6 +1780,18 @@ function selectCourse(c){
   }
   selectedCourseData = c;
   selectedCourseKey = nextKey;
+
+  // Mobile trial flow: selecting a store-configured TIME-MS course opens the
+  // reception form and carries only the selected course/time values forward.
+  if(window.matchMedia && window.matchMedia('(max-width: 680px)').matches){
+    var receptionUrl = new URL('mobile-intake-prototype.html', window.location.href);
+    receptionUrl.searchParams.set('course', c.name || '');
+    receptionUrl.searchParams.set('minutes', String(Number(c.m) || 0));
+    receptionUrl.searchParams.set('amount', String(Number(c.price) || 0));
+    receptionUrl.searchParams.set('start', fmt(getEffectiveStartTime()));
+    window.location.href = receptionUrl.href;
+    return;
+  }
 
   var baseStart = getEffectiveStartTime();
   var ss = fmt(baseStart);
