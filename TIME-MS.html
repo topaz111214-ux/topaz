@@ -2,10 +2,13 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Thai Topaz">
-<title>Thai Topaz｜時間計算・施術タイマー</title>
+<meta name="apple-mobile-web-app-title" content="時間管理システム">
+<meta name="theme-color" content="#1a6fa8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>時間管理システム｜時間計算・タイマー</title>
 <style>
 /* CSS Reset & Base */
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -81,6 +84,7 @@ input[type="number"] { -moz-appearance: textfield; }
 .hdr-left { display: flex; align-items: center; gap: 8px; }
 .hdr-t { font-size: 17px; font-weight: 700; color: #fff; }
 .hdr-right { display: flex; align-items: center; gap: 8px; }
+.manual-link { color: #fff; font-size: 11px; font-weight: 700; text-decoration: none; padding: 4px 7px; border: 1px solid rgba(255,255,255,.55); border-radius: 6px; white-space: nowrap; }
 .hdr-c { font-size: 15px; color: rgba(255,255,255,.9); font-variant-numeric: tabular-nums; }
 
 /* 言語切り替え */
@@ -180,7 +184,8 @@ input[type="number"] { -moz-appearance: textfield; }
   .res-prices { grid-template-columns: repeat(2,1fr); }
 }
 .rp {
-  background: #fff;
+  background: var(--item-bg, #fff);
+  color: var(--item-ink, #334155);
   border-radius: 8px;
   padding: 6px 4px;
   text-align: center;
@@ -188,7 +193,7 @@ input[type="number"] { -moz-appearance: textfield; }
 }
 .rp-lbl {
   font-size: 10.5px;
-  color: #64748b;
+  color: inherit;
   margin-bottom: 3px;
   white-space: nowrap;
   overflow: hidden;
@@ -203,12 +208,7 @@ input[type="number"] { -moz-appearance: textfield; }
 }
 
 /* 金額色分け */
-.rp-val.hl-base { color: #0f172a; }
-.rp-val.hl-staff-a { color: #1d4ed8; }
-.rp-val.hl-staff-b { color: #059669; }
-.rp-val.hl-staff-c { color: #d97706; }
-.rp-val.hl-staff-d { color: #7c3aed; }
-.rp-val.hl-unit { color: #047857; }
+.rp-val.hl-base, .rp-val.hl-staff-a, .rp-val.hl-staff-b, .rp-val.hl-staff-c, .rp-val.hl-staff-d, .rp-val.hl-unit { color: inherit; }
 
 /* フィルター */
 .filter-row { display: flex; gap: 5px; overflow-x: auto; flex-shrink: 0; padding-bottom: 2px; }
@@ -287,6 +287,15 @@ input[type="number"] { -moz-appearance: textfield; }
   min-width: 0;
   flex-wrap: wrap;
 }
+.tg-items-col.tg-items-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: center;
+}
+.tg-items-col.tg-items-grid .tg-item-btn {
+  min-width: 0;
+  width: 100%;
+}
 
 .tg-item-btn {
   flex: 1 1 0;
@@ -330,6 +339,8 @@ input[type="number"] { -moz-appearance: textfield; }
   letter-spacing: -0.2px;
   text-align: center;
   flex-shrink: 0;
+  border-radius: 4px;
+  padding: 2px 0;
 }
 .nm-thai { background: #e3f0fd; color: #1565c0; }
 .nm-oil { background: #fff3e0; color: #b76000; }
@@ -388,6 +399,15 @@ input[type="number"] { -moz-appearance: textfield; }
   position: relative;
   border: 1px solid #cbd5e1;
 }
+
+/* 販売先ごとに画面の文言を設定する */
+.label-settings { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; margin: 12px 0; }
+.label-settings h2 { font-size: 14px; margin-bottom: 4px; }
+.label-settings p { font-size: 11px; color: #64748b; margin-bottom: 10px; }
+.label-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.label-grid label { display: flex; flex-direction: column; gap: 3px; font-size: 11px; font-weight: 700; color: #475569; }
+.label-grid input { width: 100%; min-width: 0; padding: 7px; border: 1px solid #cbd5e1; border-radius: 5px; font: inherit; font-size: 13px; }
+/* iPhone幅でも表示名称を横2列で編集できるようにする */
 
 #save-toast {
   display: none;
@@ -537,7 +557,8 @@ input[type="number"] { -moz-appearance: textfield; }
 }
 
 .cfg-badge {
-  color: #0284c7;
+  color: var(--item-ink, #0284c7);
+  background: var(--item-bg, #e0f2fe);
   font-weight: 700;
   font-size: 13px;
   width: 16px;
@@ -817,6 +838,29 @@ input[type="number"] { -moz-appearance: textfield; }
   gap: 8px;
   flex-shrink: 0;
 }
+.cfg-color { width: 24px; height: 24px; padding: 1px; border: 1px solid #cbd5e1; border-radius: 5px; background: #fff; flex: 0 0 24px; cursor: pointer; }
+.course-color-control { width: 30px; height: 30px; padding: 2px; flex: 0 0 30px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; cursor: pointer; }
+.course-name-control { display: flex; align-items: center; gap: 5px; flex: 1; min-width: 0; }
+.course-name-control .input-course-name { flex: 1; min-width: 0; }
+.course-name-control .input-course-name { background: var(--course-name-bg, #fff); }
+.amt-col { background: var(--item-bg, #fff); color: var(--item-ink, #334155); border-radius: 7px; }
+.unit-badge[data-color-role="unit"] { background: var(--item-bg, #ecfdf5); color: var(--item-ink, #047857); border-color: #cbd5e1; }
+.unit-badge[data-color-role="unit"] .badge-sub, .unit-badge[data-color-role="unit"] .badge-main { color: inherit; }
+.amt-label { color: inherit; }
+.cfg-cell.colorized { background: var(--item-bg, #fff); }
+.input-amt { color: var(--item-ink, #334155) !important; background: var(--item-bg, #fff) !important; border-color: #cbd5e1 !important; }
+.amt-col .amt-label { color: var(--item-ink, #475569) !important; }
+.backup-restore-box {
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+.backup-restore-box h2 { margin: 0 0 5px; font-size: 15px; color: #1e293b; }
+.backup-restore-box p { margin: 0 0 10px; color: #475569; font-size: 12px; line-height: 1.6; }
+.backup-restore-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.backup-restore-actions button { min-height: 38px; padding: 8px 12px; border: 0; border-radius: 8px; background: #1a6fa8; color: #fff; font: inherit; cursor: pointer; }
+.backup-restore-actions button.secondary { background: #596875; }
 .btn-save-main {
   flex: 1;
   height: 38px;
@@ -840,16 +884,86 @@ input[type="number"] { -moz-appearance: textfield; }
   font-weight: 600;
   cursor: pointer;
 }
+
+/* 購入者ログインと同期状態 */
+[hidden] { display: none !important; }
+#accessGate { position: fixed; inset: 0; z-index: 2000; background: #e8e8ed; display: flex; align-items: center; justify-content: center; padding: 20px; }
+#accessGate[hidden] { display: none; }
+.access-card { width: min(100%, 410px); background: white; border-radius: 16px; padding: 24px; box-shadow: 0 12px 36px #0002; }
+.access-card h1 { font-size: 22px; margin-bottom: 8px; }
+.access-card p { line-height: 1.6; margin: 8px 0 14px; }
+.access-card .access-guide { margin: 12px 0; padding: 12px 14px; background: #f3f7fb; border: 1px solid #d7e6f2; border-radius: 10px; font-size: 14px; }
+.access-guide ol { margin: 8px 0 0 20px; padding: 0; }
+.access-guide li { margin: 5px 0; line-height: 1.45; }
+.access-id-box { margin: 12px 0; padding: 12px; border: 1px dashed #9bb9ca; border-radius: 10px; background: #fbfdff; }
+.access-id-box strong { display: block; margin-bottom: 5px; font-size: 13px; }
+.access-id-value { word-break: break-all; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; color: #174a68; }
+.access-small { color: #52606d; font-size: 12px; }
+.access-card input { width: 100%; padding: 12px; margin: 5px 0; border: 1px solid #aaa; border-radius: 8px; font-size: 16px; }
+.access-actions { display: flex; flex-direction: column; align-items: stretch; gap: 8px; margin-top: 12px; }
+.access-actions button, .cloud-tools button { width: 100%; min-height: 44px; border: 0; border-radius: 8px; padding: 10px 12px; background: #1a6fa8; color: white; font: inherit; cursor: pointer; text-align: center; }
+.access-actions button.secondary, .cloud-tools button { background: #596875; }
+.access-flow-note { margin: 9px 0 0; color: #52606d; font-size: 13px; line-height: 1.65; white-space: pre-line; }
+#accessMessage { min-height: 1.4em; color: #aa3030; font-size: 14px; }
+.cloud-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: 7px; padding: 5px 8px 8px; background: #f2f2f7; font-size: 12px; }
+.cloud-tools button { width: 100%; min-width: 0; padding: 7px 8px; font-size: 12px; }
+#cloudStatus { grid-column: 1 / -1; min-width: 0; }
 </style>
 </head>
 <body>
+
+<div id="accessGate" role="dialog" aria-modal="true" aria-labelledby="accessTitle">
+  <div class="access-card">
+    <h1 id="accessTitle">時間管理システム</h1>
+    <p id="accessDescription">接続を確認しています…</p>
+    <div id="accessForm" hidden>
+      <div class="access-guide">
+        <strong id="authEmailLinkHint">購入時と同じメールアドレスを入力し、届いたログインリンクを一度押すと利用登録できます。</strong>
+        <p id="authFlowNote" class="access-flow-note"></p>
+      </div>
+      <input id="accountEmail" type="email" autocomplete="email" placeholder="メールアドレス" aria-label="メールアドレス">
+      <input id="accountPassword" type="password" autocomplete="current-password" placeholder="パスワード（6文字以上）" aria-label="パスワード">
+      <div class="access-actions">
+        <button id="emailLinkButton" type="button">ログインリンクをメールで受け取る</button>
+        <button id="emailLinkConfirmButton" type="button" hidden>このメールアドレスで続ける</button>
+        <button id="signInButton" type="button" class="secondary">パスワードでログイン</button>
+        <button id="signUpButton" type="button" class="secondary">パスワードでアカウント作成</button>
+        <button id="resetPasswordButton" type="button" class="secondary">パスワード再設定</button>
+      </div>
+    </div>
+    <div id="pendingActions" class="access-actions" hidden>
+      <div id="pendingGuide" class="access-guide"></div>
+      <div id="pendingIdentity" class="access-id-box" hidden>
+        <strong>販売者へ送る利用者情報</strong>
+        <div id="pendingIdentityText"></div>
+        <div class="access-actions">
+          <button id="copyIdentityButton" type="button">情報をコピー</button>
+          <button id="emailSellerButton" type="button" class="secondary">メールを作成</button>
+        </div>
+        <div class="access-small">送信先：info@isan-topaz.com</div>
+        <div class="access-small">パスワードは送らないでください。購入時の注文番号があれば一緒に記載してください。</div>
+      </div>
+      <button id="refreshAccessButton" type="button">確認し直す</button>
+      <button id="sendVerificationButton" type="button" class="secondary">確認メールを再送</button>
+      <button id="pendingSignOutButton" type="button" class="secondary">ログアウト</button>
+    </div>
+    <div id="firstRunActions" class="access-actions" hidden>
+      <button id="importLegacyButton" type="button">この端末の旧設定を取り込む</button>
+      <button id="importFileButton" type="button" class="secondary">設定ファイルを取り込む</button>
+      <button id="startDefaultButton" type="button" class="secondary">初期設定から始める</button>
+      <button id="firstRunSignOutButton" type="button" class="secondary">ログアウト</button>
+    </div>
+    <p id="accessMessage" role="status"></p>
+  </div>
+</div>
+<input id="settingsFile" type="file" accept="application/json,.json" hidden>
 
 <div class="outer">
 <div class="app">
   <!-- ヘッダー -->
   <div class="hdr">
     <div class="hdr-left">
-      <span class="hdr-t" id="storeNameText">Thai Topaz</span>
+      <span class="hdr-t" id="storeNameText">店舗名</span>
     </div>
     <div class="hdr-right">
       <div class="lang-switch">
@@ -857,6 +971,7 @@ input[type="number"] { -moz-appearance: textfield; }
         <button class="lang-btn" id="btnLangEn" onclick="setLang('en')">EN</button>
         <button class="lang-btn" id="btnLangTh" onclick="setLang('th')">TH</button>
       </div>
+      <a class="manual-link" id="manualLink" href="manual.html" target="_blank" rel="noopener">使い方</a>
       <span class="hdr-c" id="liveTime">--:--</span>
       <button class="btn-setting" id="btnOpenSetting" title="設定" aria-label="設定">
         <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -866,6 +981,7 @@ input[type="number"] { -moz-appearance: textfield; }
       </button>
     </div>
   </div>
+
 
   <!-- メインエリア -->
   <div class="main-grid">
@@ -895,6 +1011,7 @@ input[type="number"] { -moz-appearance: textfield; }
         </div>
         <!-- 金額5項目＋単価 -->
         <div class="res-prices" id="resPrices"></div>
+        <button type="button" id="btnOpenProReception" style="display:none;width:100%;margin-top:10px;padding:12px;border:0;border-radius:10px;background:#087e78;color:#fff;font-size:15px;font-weight:800;cursor:pointer">📲 PRO受付を入力</button>
       </div>
     </div>
 
@@ -906,25 +1023,71 @@ input[type="number"] { -moz-appearance: textfield; }
 </div>
 </div>
 
+<div id="proReceptionModal" style="display:none;position:fixed;inset:0;z-index:1100;background:#0f172acc;overflow:auto;padding:14px;font-family:system-ui,sans-serif">
+  <section style="box-sizing:border-box;max-width:520px;margin:10px auto;background:#fff;border-radius:16px;padding:18px;box-shadow:0 12px 36px #0004">
+    <header style="display:flex;justify-content:space-between;align-items:center"><h2 style="font-size:20px;margin:0">PRO受付入力</h2><button type="button" id="btnCloseProReception" aria-label="閉じる" style="font-size:20px;border:0;background:none;padding:8px">✕</button></header>
+    <p id="proReceptionCourseSummary" style="background:#f0fdfa;padding:10px;border-radius:9px;font-weight:700"></p>
+    <label style="display:block;margin:12px 0 4px;font-weight:700">お客様名</label><input id="proReceptionName" autocomplete="name" maxlength="80" style="box-sizing:border-box;width:100%;padding:12px;border:1px solid #94a3b8;border-radius:8px;font-size:16px">
+    <label style="display:block;margin:12px 0 4px;font-weight:700">電話番号</label><input id="proReceptionPhone" type="tel" autocomplete="tel" maxlength="32" style="box-sizing:border-box;width:100%;padding:12px;border:1px solid #94a3b8;border-radius:8px;font-size:16px">
+    <label style="display:block;margin:12px 0 4px;font-weight:700">来店日</label><input id="proReceptionDate" type="date" style="box-sizing:border-box;width:100%;padding:12px;border:1px solid #94a3b8;border-radius:8px;font-size:16px">
+    <label style="display:block;margin:12px 0 4px;font-weight:700">来店時刻</label><input id="proReceptionTime" type="time" style="box-sizing:border-box;width:100%;padding:12px;border:1px solid #94a3b8;border-radius:8px;font-size:16px">
+    <label style="display:block;margin:12px 0 4px;font-weight:700">担当スタッフ</label><input id="proReceptionStaff" maxlength="80" style="box-sizing:border-box;width:100%;padding:12px;border:1px solid #94a3b8;border-radius:8px;font-size:16px">
+    <label style="display:block;margin:12px 0 4px;font-weight:700">希望ブース</label><select id="proReceptionBooth" style="box-sizing:border-box;width:100%;padding:12px;border:1px solid #94a3b8;border-radius:8px;font-size:16px"><option value="1">ブース1</option><option value="2">ブース2</option><option value="3">ブース3</option><option value="4">ブース4</option><option value="queue">待機キュー</option></select>
+    <button type="button" id="btnSaveProReception" style="width:100%;margin-top:18px;padding:14px;border:0;border-radius:10px;background:#087e78;color:#fff;font-size:16px;font-weight:800">この端末に試し保存</button>
+    <p id="proReceptionStatus" role="status" aria-live="polite" style="font-weight:700;min-height:24px"></p>
+    <p style="font-size:12px;color:#475569">試用版です。受付内容はこのスマホ内に保存されます。PC版PROへの送信・ブース反映はまだありません。</p>
+  </section>
+</div>
+<script>
+(function(){
+  var openButton=document.getElementById('btnOpenProReception'), modal=document.getElementById('proReceptionModal');
+  if(!openButton||!modal)return;
+  openButton.style.display='block';
+  function close(){modal.style.display='none'}
+  openButton.addEventListener('click',function(){
+    if(!selectedCourseData){alert('先に時間・コースを選択してください。');return}
+    var c=selectedCourseData, base=Number(c.price)||0;
+    document.getElementById('proReceptionCourseSummary').textContent=(c.m||0)+'分 '+(c.name||'')+' / ¥'+base.toLocaleString();
+    var now=new Date(),date=document.getElementById('proReceptionDate');
+    date.value=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
+    document.getElementById('proReceptionTime').value=document.getElementById('rStart').textContent.trim()||String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+    document.getElementById('proReceptionStatus').textContent='';modal.style.display='block';
+  });
+  document.getElementById('btnCloseProReception').addEventListener('click',close);
+  document.getElementById('btnSaveProReception').addEventListener('click',function(){
+    var c=selectedCourseData,name=document.getElementById('proReceptionName').value.trim();
+    if(!name){document.getElementById('proReceptionStatus').textContent='お客様名を入力してください。';return}
+    var item={id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())+'-'+Math.random()),name:name,phone:document.getElementById('proReceptionPhone').value.trim(),date:document.getElementById('proReceptionDate').value,time:document.getElementById('proReceptionTime').value,staff:document.getElementById('proReceptionStaff').value.trim(),booth:document.getElementById('proReceptionBooth').value,courseName:c.name||'',minutes:Number(c.m)||0,amount:Number(c.price)||0,createdAt:new Date().toISOString()};
+    try{var key='TIME_MS_PRO_RECEPTION_TRIAL_V151',rows=JSON.parse(localStorage.getItem(key)||'[]');rows.unshift(item);localStorage.setItem(key,JSON.stringify(rows));document.getElementById('proReceptionStatus').textContent='このスマホに試し保存しました。PROへは未送信です。'}catch(e){document.getElementById('proReceptionStatus').textContent='保存できませんでした。端末の空き容量を確認してください。'}
+  });
+})();
+</script>
+
 <!-- ============================================================
-     設定モーダル（v1.34）
+     設定モーダル（v1.41）
 ============================================================ -->
 <div class="modal-overlay" id="settingModal">
   <div class="modal-content">
     <div id="save-toast">設定を正常に保存しました！</div>
 
-    <!-- モーダルヘッダー（v1.34バッジ付き） -->
+    <!-- モーダルヘッダー -->
     <div class="modal-hdr">
       <div class="modal-hdr-left">
         <span class="modal-hdr-icon">⚙️</span>
         <span class="modal-hdr-title" id="lblSettingHdr">設定（基本設定・コース一覧）</span>
-        <span class="modal-hdr-ver" id="appVersionBadge">v1.34</span>
+        <span class="modal-hdr-ver" id="appVersionBadge">v1.51</span>
       </div>
       <button type="button" class="modal-close" id="btnCloseSetting">✕</button>
     </div>
 
     <!-- モーダル本文 -->
     <div class="modal-body">
+
+      <section class="label-settings" aria-labelledby="lblDisplaySettingsTitle">
+        <h2 id="lblDisplaySettingsTitle">画面の表示名称</h2>
+        <p id="lblDisplaySettingsDesc">空欄にすると選択中の言語の標準名称を使います。</p>
+        <div class="label-grid" id="displayLabelInputs"></div>
+      </section>
 
       <!-- 1. 基本設定 -->
       <div class="basic-cfg-box">
@@ -933,31 +1096,31 @@ input[type="number"] { -moz-appearance: textfield; }
             <span class="pin-icon">📌</span>
             <span id="lblBasicCfgTitle">基本設定（割合％ ＆ 加減算円 設定）</span>
           </div>
-          <div class="basic-cfg-desc" id="lblBasicCfgDesc">※計算式: (基本料金 × %) ＋ 円。数値を変更すると下のコース一覧へ自動計算されます。</div>
+          <div class="basic-cfg-desc" id="lblBasicCfgDesc">※計算式: (基本料金 × %) ＋ 円。数値を変更すると下のコース一覧へ自動計算されます。①〜⑥とコース名の色は右の色ボタンから変更できます。</div>
         </div>
 
         <div class="store-name-row">
           <label class="store-label" id="lblStoreName">店舗表示名:</label>
-          <input type="text" id="setting-store-name" value="Thai Topaz" class="store-input">
+          <input type="text" id="setting-store-name" value="" class="store-input">
         </div>
 
         <!-- 新配置レイアウト -->
         <div class="basic-cfg-layout">
           <!-- 1行目: ① 基本コース料金 ＆ ② 時間単価(分) （2列横並び） -->
           <div class="cfg-row-2col">
-            <div class="cfg-cell">
-              <span class="cfg-badge">①</span>
+            <div class="cfg-cell colorized">
+              <span class="cfg-badge" data-color-role="base">①</span><input type="color" class="cfg-color" data-color-input="base" aria-label="① 基本料金の背景色" oninput="onDisplayColorChange(this)">
               <input type="text" id="cfg-item1-name" value="基本コース料金" class="inner-name full-width" placeholder="基本料金名">
             </div>
-            <div class="cfg-cell">
-              <span class="cfg-badge">②</span>
+            <div class="cfg-cell colorized">
+              <span class="cfg-badge" data-color-role="unit">②</span><input type="color" class="cfg-color" data-color-input="unit" aria-label="② 時間単価の背景色" oninput="onDisplayColorChange(this)">
               <input type="text" id="cfg-unit-name" value="時間単価(分)" class="inner-name full-width" placeholder="単価名称">
             </div>
           </div>
 
           <!-- 2行目: ③ STAFF(A) （1行全幅） -->
-          <div class="cfg-cell full-row">
-            <span class="cfg-badge">③</span>
+          <div class="cfg-cell full-row colorized">
+            <span class="cfg-badge" data-color-role="staffA">③</span><input type="color" class="cfg-color" data-color-input="staffA" aria-label="③ STAFF(A)の背景色" oninput="onDisplayColorChange(this)">
             <input type="text" id="cfg-item2-name" value="STAFF(A)" class="inner-name" placeholder="名称" oninput="autoRecalcAll()">
             <input type="number" id="cfg-item2-pct" value="50" class="inner-pct" placeholder="" oninput="autoRecalcAll()">
             <span class="unit-lbl">%</span>
@@ -966,8 +1129,8 @@ input[type="number"] { -moz-appearance: textfield; }
           </div>
 
           <!-- 3行目: ④ STAFF(B) （1行全幅） -->
-          <div class="cfg-cell full-row">
-            <span class="cfg-badge">④</span>
+          <div class="cfg-cell full-row colorized">
+            <span class="cfg-badge" data-color-role="staffB">④</span><input type="color" class="cfg-color" data-color-input="staffB" aria-label="④ STAFF(B)の背景色" oninput="onDisplayColorChange(this)">
             <input type="text" id="cfg-item3-name" value="STAFF(B)" class="inner-name" placeholder="名称" oninput="autoRecalcAll()">
             <input type="number" id="cfg-item3-pct" value="50" class="inner-pct" placeholder="" oninput="autoRecalcAll()">
             <span class="unit-lbl">%</span>
@@ -976,8 +1139,8 @@ input[type="number"] { -moz-appearance: textfield; }
           </div>
 
           <!-- 4行目: ⑤ STAFF(C) （1行全幅） -->
-          <div class="cfg-cell full-row">
-            <span class="cfg-badge">⑤</span>
+          <div class="cfg-cell full-row colorized">
+            <span class="cfg-badge" data-color-role="staffC">⑤</span><input type="color" class="cfg-color" data-color-input="staffC" aria-label="⑤ STAFF(C)の背景色" oninput="onDisplayColorChange(this)">
             <input type="text" id="cfg-item4-name" value="STAFF(C)" class="inner-name" placeholder="名称" oninput="autoRecalcAll()">
             <input type="number" id="cfg-item4-pct" value="50" class="inner-pct" placeholder="" oninput="autoRecalcAll()">
             <span class="unit-lbl">%</span>
@@ -986,8 +1149,8 @@ input[type="number"] { -moz-appearance: textfield; }
           </div>
 
           <!-- 5行目: ⑥ STAFF(D) （1行全幅） -->
-          <div class="cfg-cell full-row">
-            <span class="cfg-badge">⑥</span>
+          <div class="cfg-cell full-row colorized">
+            <span class="cfg-badge" data-color-role="staffD">⑥</span><input type="color" class="cfg-color" data-color-input="staffD" aria-label="⑥ STAFF(D)の背景色" oninput="onDisplayColorChange(this)">
             <input type="text" id="cfg-item5-name" value="STAFF(D)" class="inner-name" placeholder="名称" oninput="autoRecalcAll()">
             <input type="number" id="cfg-item5-pct" value="40" class="inner-pct" placeholder="" oninput="autoRecalcAll()">
             <span class="unit-lbl">%</span>
@@ -1010,11 +1173,23 @@ input[type="number"] { -moz-appearance: textfield; }
 
         <div id="course-cards-container" class="course-card-list"></div>
       </div>
+      <section class="backup-restore-box" aria-labelledby="backupRestoreTitle">
+        <h2 id="backupRestoreTitle">バックアップと復元</h2>
+        <p id="backupRestoreDescription">バックアップはPCなどにJSONファイルとして保存されます。復元時にそのファイルを選ぶと、ログイン中のアカウントのクラウド設定に反映され、ほかの端末にも同期されます。</p>
+        <div class="cloud-tools" id="cloudTools" hidden>
+          <span id="cloudStatus" role="status">クラウドに接続中…</span>
+          <button id="exportSettingsButton" type="button">設定をバックアップ</button>
+          <button id="appSignOutButton" type="button">ログアウト</button>
+        </div>
+        <div class="backup-restore-actions">
+          <button type="button" class="secondary" id="btnRestoreSettings">バックアップから復元</button>
+        </div>
+      </section>
     </div>
 
-    <!-- モーダルフッター（Ver 1.34 表示付き） -->
+    <!-- モーダルフッター -->
     <div class="modal-ftr">
-      <span class="modal-ftr-ver" id="appVersionFooter">Ver 1.34</span>
+      <span class="modal-ftr-ver" id="appVersionFooter">V1.51</span>
       <button type="button" class="btn-reset-main" id="btnResetMain" onclick="resetToDefaults()">初期値</button>
       <button type="button" class="btn-save-main" id="btnSaveMain" onclick="saveAllSettings()">設定を保存して閉じる</button>
     </div>
@@ -1022,12 +1197,19 @@ input[type="number"] { -moz-appearance: textfield; }
 </div>
 
 <!-- ============================================================
-     JavaScript ロジック部（v1.34）
+     JavaScript ロジック部（v1.41）
 ============================================================ -->
-<script>
-var APP_VERSION = "1.34";
+    <script>
+var APP_VERSION = "V1.51";
+document.getElementById('appVersionFooter').textContent = APP_VERSION;
 var currentLang = 'ja';
-var STORAGE_KEY = "CH_MANAGER_SETTINGS_DATA_V4";
+var STORAGE_KEY = "TIME_MANAGER_SETTINGS_V1";
+var DISPLAY_LABEL_KEYS = ['startTime', 'nowTime', 'elapsed', 'btnUpd', 'resTitle', 'endTime', 'all'];
+var DISPLAY_LABEL_TITLES = {
+  ja: ['開始時刻', '現在時刻', '経過時間', '更新ボタン', '選択コース詳細', '終了時刻', 'すべて（絞り込み）'],
+  en: ['Start time', 'Current time', 'Elapsed time', 'Update button', 'Selected course details', 'End time', 'All filter'],
+  th: ['เวลาเริ่มต้น', 'เวลาปัจจุบัน', 'เวลาที่ใช้ไป', 'ปุ่มอัปเดต', 'รายละเอียดคอร์ส', 'เวลาสิ้นสุด', 'ตัวกรองทั้งหมด']
+};
 
 // 多言語辞書
 var I18N = {
@@ -1036,7 +1218,7 @@ var I18N = {
     nowTime: "現在時刻",
     elapsed: "経過時間",
     minUnit: "分",
-    btnUpd: "⏱ 更新（開始時刻をセット）",
+    btnUpd: "⏱ 更新（5分単位で開始時刻を設定）",
     resTitle: "✅ 選択コース詳細",
     courseLabel: "分コース ｜ ",
     endTime: "終了時刻",
@@ -1062,6 +1244,10 @@ var I18N = {
     btnAddCourse: "＋ コース追加",
     btnReset: "初期値",
     btnSave: "設定を保存して閉じる",
+    backupRestoreTitle: "バックアップと復元",
+    backupRestoreDescription: "バックアップはPCなどにJSONファイルとして保存されます。復元時にそのファイルを選ぶと、ログイン中のアカウントのクラウド設定に反映され、ほかの端末にも同期されます。",
+    backupSettings: "設定をバックアップ",
+    restoreSettings: "バックアップから復元",
     
     // プレースホルダー＆入力補助
     cfgItem1Placeholder: "基本料金名",
@@ -1088,7 +1274,7 @@ var I18N = {
     nowTime: "Current Time",
     elapsed: "Elapsed",
     minUnit: "min",
-    btnUpd: "⏱ Update (Set Start Time)",
+    btnUpd: "⏱ Update (Set 5-minute Start Time)",
     resTitle: "✅ Selected Course Details",
     courseLabel: " min Course ｜ ",
     endTime: "End Time",
@@ -1114,6 +1300,10 @@ var I18N = {
     btnAddCourse: "+ Add Course",
     btnReset: "Reset",
     btnSave: "Save & Close",
+    backupRestoreTitle: "Backup and Restore",
+    backupRestoreDescription: "The backup is saved as a JSON file on your device. Select that file to restore it to the cloud settings for your signed-in account and sync it to your other devices.",
+    backupSettings: "Back up settings",
+    restoreSettings: "Restore from backup",
     
     // プレースホルダー＆入力補助
     cfgItem1Placeholder: "Base price name",
@@ -1140,7 +1330,7 @@ var I18N = {
     nowTime: "เวลาปัจจุบัน",
     elapsed: "เวลาที่ใช้ไป",
     minUnit: "นาที",
-    btnUpd: "⏱ อัปเดต (ตั้งเวลาเริ่มต้น)",
+    btnUpd: "⏱ อัปเดต (ตั้งเวลาเริ่มต้นเป็นช่วงละ 5 นาที)",
     resTitle: "✅ รายละเอียดคอร์สที่เลือก",
     courseLabel: " นาที ｜ ",
     endTime: "เวลาสิ้นสุด",
@@ -1166,6 +1356,10 @@ var I18N = {
     btnAddCourse: "+ เพิ่มคอร์ส",
     btnReset: "ค่าเริ่มต้น",
     btnSave: "บันทึกและปิด",
+    backupRestoreTitle: "สำรองและกู้คืน",
+    backupRestoreDescription: "ไฟล์สำรองจะบันทึกเป็น JSON ในอุปกรณ์ของคุณ เมื่อเลือกไฟล์เพื่อกู้คืน ระบบจะนำไปใช้กับการตั้งค่าบนคลาวด์ของบัญชีที่เข้าสู่ระบบและซิงก์ไปยังอุปกรณ์อื่น",
+    backupSettings: "สำรองการตั้งค่า",
+    restoreSettings: "กู้คืนจากไฟล์สำรอง",
     
     // プレースホルダー＆入力補助
     cfgItem1Placeholder: "ชื่อราคาหลัก",
@@ -1189,8 +1383,14 @@ var I18N = {
   }
 };
 
+function displayStoreName(name){
+  var value = String(name || '').trim();
+  if(value) return value;
+  return currentLang === 'en' ? 'Store' : currentLang === 'th' ? 'ชื่อร้าน' : '店舗名';
+}
+
 var DEFAULT_BASIC_SETTINGS = {
-  storeName: "Thai Topaz",
+  storeName: "",
   item1Name: "基本コース料金",
   item2: { name: "STAFF(A)", pct: "50", yen: "0" },
   item3: { name: "STAFF(B)", pct: "50", yen: "1000" },
@@ -1199,29 +1399,14 @@ var DEFAULT_BASIC_SETTINGS = {
   unitName: "時間単価(分)"
 };
 
-var DEFAULT_COURSES = [
-  { m: 20,  name: 'Topaz',          price: 6000,  a: 3000, b: 4000, c: 2000, d: '' },
-  { m: 30,  name: 'Thai',           price: 5000,  a: 2500, b: 3500, c: 1500, d: '' },
-  { m: 40,  name: 'Topaz',          price: 7500,  a: 3800, b: 4800, c: 2800, d: '' },
-  { m: 60,  name: 'Special Course', price: 9000,  a: 4500, b: 5500, c: 3500, d: '' },
-  { m: 60,  name: 'Thai',           price: 7000,  a: 3500, b: 4500, c: 2500, d: '' },
-  { m: 60,  name: 'Oil',            price: 9000,  a: 4500, b: 5500, c: 3500, d: '' },
-  { m: 70,  name: 'Topaz',          price: 11000, a: 5500, b: 6500, c: 4500, d: '' },
-  { m: 90,  name: 'Thai',           price: 9000,  a: 4500, b: 5500, c: 3500, d: '' },
-  { m: 90,  name: 'Oil',            price: 12000, a: 6000, b: 7000, c: 5000, d: '' },
-  { m: 100, name: 'Topaz',          price: 14000, a: 7000, b: 8000, c: 6000, d: '' },
-  { m: 120, name: 'Thai',           price: 12000, a: 6000, b: 7000, c: 5000, d: '' },
-  { m: 120, name: 'Oil',            price: 15000, a: 7500, b: 8500, c: 6500, d: '' },
-  { m: 120, name: 'Topaz',          price: 17000, a: 8500, b: 9500, c: 7500, d: '' },
-  { m: 150, name: 'Oil',            price: 18000, a: 9000, b: 10000, c: 8000, d: '' },
-  { m: 150, name: 'Topaz',          price: 20000, a: 10000, b: 11000, c: 9000, d: '' },
-  { m: 180, name: 'Oil',            price: 21000, a: 10500, b: 11500, c: 9500, d: '' },
-  { m: 180, name: 'Topaz',          price: 23000, a: 11500, b: 12500, c: 10500, d: '' }
-];
+// 販売用の初期状態は空。購入者が店舗名・コース・料金を登録する。
+var DEFAULT_COURSES = [];
 
 var appState = {
   basicSettings: JSON.parse(JSON.stringify(DEFAULT_BASIC_SETTINGS)),
-  courses: JSON.parse(JSON.stringify(DEFAULT_COURSES))
+  courses: JSON.parse(JSON.stringify(DEFAULT_COURSES)),
+  displayLabels: {},
+  displayColors: { base:'#e2e8f0', unit:'#dcfce7', staffA:'#dbeafe', staffB:'#d1fae5', staffC:'#ffedd5', staffD:'#ede9fe' }
 };
 
 var st = null, currentFilter = 'all', selectedCourseKey = null, iv = null, selectedCourseData = null;
@@ -1229,13 +1414,136 @@ var st = null, currentFilter = 'all', selectedCourseKey = null, iv = null, selec
 function fmt(d){ return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); }
 function addM(d,m){ return new Date(d.getTime()+m*60000); }
 function yen(n){ return (n!=null && n!=='') ? '¥'+Number(n).toLocaleString() : '—'; }
+function escapeHtml(value){
+  return String(value == null ? '' : value).replace(/[&<>"']/g, function(ch){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];
+  });
+}
+function displayText(key){
+  var value = appState.displayLabels && appState.displayLabels[key];
+  return typeof value === 'string' && value.trim() ? value.trim() : I18N[currentLang][key];
+}
+var DEFAULT_DISPLAY_COLORS = { base:'#e2e8f0', unit:'#dcfce7', staffA:'#dbeafe', staffB:'#d1fae5', staffC:'#ffedd5', staffD:'#ede9fe' };
+var CURRENT_SETTINGS_SCHEMA_VERSION = 3;
+function validHexColor(value){ return /^#[0-9a-fA-F]{6}$/.test(String(value || '')) ? String(value).toLowerCase() : null; }
+function itemColor(role){ return validHexColor(appState.displayColors && appState.displayColors[role]) || DEFAULT_DISPLAY_COLORS[role] || '#ffffff'; }
+function colorInk(hex){ var c=validHexColor(hex) || '#ffffff'; var r=parseInt(c.slice(1,3),16),g=parseInt(c.slice(3,5),16),b=parseInt(c.slice(5,7),16); return (r*299+g*587+b*114)/1000 >= 150 ? '#334155' : '#ffffff'; }
+function itemColorStyle(role){ var bg=itemColor(role); return ' style="--item-bg:'+bg+';--item-ink:'+colorInk(bg)+'"'; }
+function isSettingsObject(value){ return !!value && typeof value === 'object' && !Array.isArray(value); }
+function normalizedNumberValue(value, fallback){
+  if(value === '') return '';
+  if(typeof value === 'number') return Number.isFinite(value) ? value : fallback;
+  if(typeof value === 'string' && value.trim() !== '' && Number.isFinite(Number(value))) return value;
+  return fallback;
+}
+function normalizeSettingsPayload(value){
+  if(!isSettingsObject(value)) throw new Error('設定データの形式が正しくありません。');
+  if(Number(value.settingsSchemaVersion) > CURRENT_SETTINGS_SCHEMA_VERSION) throw new Error('この設定は新しいアプリで保存されています。最新版へ更新してから開いてください。');
+  var defaults = window.getDefaultSettings ? window.getDefaultSettings() : {
+    basicSettings: JSON.parse(JSON.stringify(DEFAULT_BASIC_SETTINGS)),
+    courses: JSON.parse(JSON.stringify(DEFAULT_COURSES)), displayLabels: {},
+    displayColors: JSON.parse(JSON.stringify(DEFAULT_DISPLAY_COLORS))
+  };
+  var sourceBasic = isSettingsObject(value.basicSettings) ? value.basicSettings : {};
+  var basic = Object.assign({}, defaults.basicSettings, sourceBasic);
+  ['storeName','item1Name','unitName'].forEach(function(key){
+    if(typeof sourceBasic[key] !== 'string' || !sourceBasic[key].trim()) basic[key] = defaults.basicSettings[key];
+  });
+  ['item2','item3','item4','item5'].forEach(function(key){
+    var sourceItem = isSettingsObject(sourceBasic[key]) ? sourceBasic[key] : {};
+    var baseItem = defaults.basicSettings[key];
+    basic[key] = Object.assign({}, baseItem, sourceItem);
+    if(typeof sourceItem.name !== 'string' || !sourceItem.name.trim()) basic[key].name = baseItem.name;
+    basic[key].pct = normalizedNumberValue(sourceItem.pct, baseItem.pct);
+    basic[key].yen = normalizedNumberValue(sourceItem.yen, baseItem.yen);
+  });
+  // 旧店舗表示名を新しい表示名へ移行し、他の利用者設定は保持する。
+  if(typeof basic.storeName === 'string'){
+    var storeKey = basic.storeName.trim().toLowerCase().replace(/[\s_-]+/g, '');
+    if(storeKey === 'thaitopaz' || storeKey === 'thaitoapz') basic.storeName = 'ThaiMassage';
+  }
+
+  var courses = defaults.courses;
+  if(Array.isArray(value.courses) && value.courses.length <= 300){
+    courses = value.courses.map(function(course, index){
+      var fallback = defaults.courses.find(function(item){ return isSettingsObject(course) && Number(item.m) === Number(course.m); }) || defaults.courses[index] || defaults.courses[0] || { m: 30, name: '', price: '', a: '', b: '', c: '', d: '' };
+      if(!isSettingsObject(course)) return Object.assign({}, fallback);
+      var merged = Object.assign({}, fallback, course);
+      var minutes = normalizedNumberValue(course.m, fallback.m);
+      merged.m = Number(minutes) > 0 && Number.isInteger(Number(minutes)) && Number(minutes) <= 1440 ? Number(minutes) : fallback.m;
+      merged.name = typeof course.name === 'string' && course.name.trim() && course.name.length <= 120 ? course.name : fallback.name;
+      var price = normalizedNumberValue(course.price, fallback.price);
+      merged.price = Number.isFinite(Number(price)) && Number(price) >= 0 ? Number(price) : fallback.price;
+      ['a','b','c','d'].forEach(function(key){
+        var valueForField = normalizedNumberValue(course[key], fallback[key]);
+        merged[key] = valueForField === '' || Number.isFinite(Number(valueForField)) ? valueForField : fallback[key];
+      });
+      if(validHexColor(course.nameColor)) merged.nameColor = validHexColor(course.nameColor);
+      else delete merged.nameColor;
+      return merged;
+    });
+  }
+
+  var displayLabels = {};
+  if(isSettingsObject(value.displayLabels)) Object.keys(value.displayLabels).forEach(function(key){
+    var label = value.displayLabels[key];
+    if(typeof label === 'string' && label.length <= 80) displayLabels[key] = label;
+  });
+  var sourceColors = isSettingsObject(value.displayColors) ? value.displayColors : {};
+  var displayColors = {};
+  Object.keys(sourceColors).forEach(function(key){ var color = validHexColor(sourceColors[key]); if(color) displayColors[key] = color; });
+  Object.assign(displayColors, DEFAULT_DISPLAY_COLORS);
+  Object.keys(DEFAULT_DISPLAY_COLORS).forEach(function(key){ displayColors[key] = validHexColor(sourceColors[key]) || DEFAULT_DISPLAY_COLORS[key]; });
+  return { basicSettings: basic, courses: courses, displayLabels: displayLabels, displayColors: displayColors, settingsSchemaVersion: CURRENT_SETTINGS_SCHEMA_VERSION };
+}
+function refreshColorPreviews(){
+  document.querySelectorAll('[data-color-input]').forEach(function(input){ input.value=itemColor(input.dataset.colorInput); });
+  document.querySelectorAll('[data-color-role]').forEach(function(badge){ var bg=itemColor(badge.dataset.colorRole); badge.style.setProperty('--item-bg',bg); badge.style.setProperty('--item-ink',colorInk(bg)); });
+  document.querySelectorAll('.cfg-cell').forEach(function(cell){ var badge=cell.querySelector('[data-color-role]'); if(badge){ cell.style.setProperty('--item-bg',itemColor(badge.dataset.colorRole)); } });
+  document.querySelectorAll('.amt-col[data-color-role], .unit-badge[data-color-role]').forEach(function(col){ var bg=itemColor(col.dataset.colorRole); col.style.setProperty('--item-bg',bg); col.style.setProperty('--item-ink',colorInk(bg)); });
+}
+function onDisplayColorChange(input){
+  appState.displayColors = appState.displayColors || {};
+  appState.displayColors[input.dataset.colorInput] = validHexColor(input.value) || DEFAULT_DISPLAY_COLORS[input.dataset.colorInput];
+  refreshColorPreviews();
+  renderMainList();
+  if(selectedCourseData){ showRes(selectedCourseData, document.getElementById('rStart').textContent, document.getElementById('rEnd').textContent); }
+}
+function renderDisplayLabelInputs(){
+  var container = document.getElementById('displayLabelInputs');
+  container.innerHTML = '';
+  DISPLAY_LABEL_KEYS.forEach(function(key, index){
+    var label = document.createElement('label');
+    label.textContent = DISPLAY_LABEL_TITLES[currentLang][index];
+    var input = document.createElement('input');
+    input.type = 'text';
+    input.maxLength = 80;
+    input.dataset.labelKey = key;
+    input.value = appState.displayLabels[key] || '';
+    input.placeholder = I18N[currentLang][key];
+    label.appendChild(input);
+    container.appendChild(label);
+  });
+}
 function ckey(c){ return c.m + '_' + c.name + '_' + c.price; }
 function nbadge(n){
-  if(!n) return 'nm-other';
-  if(n.indexOf('Thai') !== -1) return 'nm-thai';
-  if(n.indexOf('Oil') !== -1) return 'nm-oil';
-  if(n.indexOf('Topaz') !== -1) return 'nm-topaz';
+  var name=String(n || '').toLowerCase();
+  if(name.indexOf('topaz') !== -1 || name.indexOf('トパーズ') !== -1) return 'nm-topaz';
+  if(name.indexOf('thai') !== -1 || name.indexOf('タイ') !== -1) return 'nm-thai';
+  if(name.indexOf('oil') !== -1 || name.indexOf('オイル') !== -1) return 'nm-oil';
   return 'nm-other';
+}
+function defaultCourseColor(name){ var cls=nbadge(name); return cls==='nm-topaz'?'#fde8ec':cls==='nm-thai'?'#e3f0fd':cls==='nm-oil'?'#fff3e0':'#eef1f4'; }
+function updateCourseNamePreview(input){
+  var wrap=input.closest('.course-name-control'); if(!wrap) return;
+  var picker=wrap.querySelector('.course-color-control');
+  if(!picker.dataset.touched) picker.value=defaultCourseColor(input.value);
+  input.style.setProperty('--course-name-bg', picker.value);
+}
+function setCourseNameColor(picker){
+  picker.dataset.touched='1';
+  var input=picker.closest('.course-name-control').querySelector('.input-course-name');
+  input.style.setProperty('--course-name-bg', picker.value);
 }
 
 function round5min(d) {
@@ -1270,8 +1578,9 @@ function resolveItemName(itemKey, customName) {
 function setLang(lang){
   if(!I18N[lang]) return;
   currentLang = lang;
-  localStorage.setItem('thai_topaz_lang', lang);
+  localStorage.setItem('time_manager_lang', lang);
   updateLangUI();
+  window.updateAccessLanguage?.(lang);
   buildFilters();
   renderMainList();
   tick();
@@ -1285,23 +1594,41 @@ function setLang(lang){
 
 function updateLangUI(){
   var t = I18N[currentLang];
+  var storeInput = document.getElementById('setting-store-name');
+  if(storeInput) storeInput.placeholder = currentLang === 'en' ? 'Store name' : currentLang === 'th' ? 'ชื่อร้าน' : '店舗名';
+  var storeHeading = document.getElementById('storeNameText');
+  if(storeHeading) storeHeading.textContent = displayStoreName(appState?.basicSettings?.storeName);
+  var manualLink = document.getElementById('manualLink');
+  if(manualLink) {
+    manualLink.textContent = currentLang==='ja' ? '使い方' : currentLang==='en' ? 'Guide' : 'คู่มือ';
+    manualLink.href = 'manual.html?lang=' + encodeURIComponent(currentLang) + '&v=1.50';
+  }
   document.getElementById('btnLangJa').className = 'lang-btn' + (currentLang==='ja'?' on':'');
   document.getElementById('btnLangEn').className = 'lang-btn' + (currentLang==='en'?' on':'');
   document.getElementById('btnLangTh').className = 'lang-btn' + (currentLang==='th'?' on':'');
 
   // メイン画面
-  document.getElementById('lblStartTime').textContent = t.startTime;
-  document.getElementById('lblNowTime').textContent = t.nowTime;
-  document.getElementById('lblElapsed').textContent = t.elapsed;
-  document.getElementById('btnUpd').textContent = t.btnUpd;
+  document.getElementById('lblStartTime').textContent = displayText('startTime');
+  document.getElementById('lblNowTime').textContent = displayText('nowTime');
+  document.getElementById('lblElapsed').textContent = displayText('elapsed');
+  document.getElementById('btnUpd').textContent = displayText('btnUpd');
 
   // 選択詳細ボックス
-  document.getElementById('lblResTitle').textContent = t.resTitle;
-  document.getElementById('lblRStart').textContent = t.startTime;
-  document.getElementById('lblREnd').textContent = t.endTime;
+  document.getElementById('lblResTitle').textContent = displayText('resTitle');
+  document.getElementById('lblRStart').textContent = displayText('startTime');
+  document.getElementById('lblREnd').textContent = displayText('endTime');
+  document.getElementById('lblDisplaySettingsTitle').textContent = currentLang === 'ja' ? '画面の表示名称' : currentLang === 'en' ? 'Screen labels' : 'ชื่อที่แสดงบนหน้าจอ';
+  document.getElementById('lblDisplaySettingsDesc').textContent = currentLang === 'ja' ? '空欄にすると選択中の言語の標準名称を使います。' : currentLang === 'en' ? 'Leave blank to use the default for the selected language.' : 'เว้นว่างเพื่อใช้ชื่อเริ่มต้นของภาษาที่เลือก';
 
   // 設定モーダル
   document.getElementById('lblSettingHdr').textContent = t.settingHdr;
+  document.getElementById('backupRestoreTitle').textContent = t.backupRestoreTitle;
+  document.getElementById('backupRestoreDescription').textContent = t.backupRestoreDescription;
+  document.getElementById('btnRestoreSettings').textContent = t.restoreSettings;
+  var exportButton = document.getElementById('exportSettingsButton');
+  if(exportButton) exportButton.textContent = t.backupSettings;
+  var signOutButton = document.getElementById('appSignOutButton');
+  if(signOutButton) signOutButton.textContent = currentLang === 'ja' ? 'ログアウト' : currentLang === 'en' ? 'Log out' : 'ออกจากระบบ';
   var elBasicTitle = document.getElementById('lblBasicCfgTitle');
   if(elBasicTitle) elBasicTitle.textContent = t.basicCfgTitle;
   var elBasicDesc = document.getElementById('lblBasicCfgDesc');
@@ -1355,7 +1682,7 @@ function buildFilters(){
   var t = I18N[currentLang];
   var allTab = document.createElement('div');
   allTab.className = 'ftab' + (currentFilter==='all'?' on':'');
-  allTab.textContent = t.all;
+  allTab.textContent = displayText('all');
   allTab.onclick = function(){ sf('all'); };
   fRow.appendChild(allTab);
 
@@ -1415,7 +1742,7 @@ function renderMainList(){
     row.appendChild(leftCol);
 
     var rightCol = document.createElement('div');
-    rightCol.className = 'tg-items-col';
+    rightCol.className = 'tg-items-col' + (cList.length >= 4 ? ' tg-items-grid' : '');
 
     cList.forEach(function(c){
       var btn = document.createElement('div');
@@ -1425,8 +1752,9 @@ function renderMainList(){
 
       var p1 = parseInt(c.price) || 0;
 
+      var courseColor=validHexColor(c.nameColor) || defaultCourseColor(c.name);
       btn.innerHTML = 
-        '<span class="c-badge ' + nbadge(c.name) + '">' + c.name + '</span>'
+        '<span class="c-badge ' + nbadge(c.name) + '" style="background:'+courseColor+';color:'+colorInk(courseColor)+'">' + escapeHtml(c.name) + '</span>'
         + '<span class="tg-price">' + yen(p1) + '</span>';
 
       btn.onclick = function(){
@@ -1442,8 +1770,16 @@ function renderMainList(){
 }
 
 function selectCourse(c){
+  var nextKey = ckey(c);
+  if(selectedCourseKey === nextKey){
+    selectedCourseData = null;
+    selectedCourseKey = null;
+    document.getElementById('res').classList.remove('on');
+    renderMainList();
+    return;
+  }
   selectedCourseData = c;
-  selectedCourseKey = ckey(c);
+  selectedCourseKey = nextKey;
 
   var baseStart = getEffectiveStartTime();
   var ss = fmt(baseStart);
@@ -1473,12 +1809,12 @@ function showRes(c, ss, es){
 
   var rpBox = document.getElementById('resPrices');
   rpBox.innerHTML = 
-    '<div class="rp"><div class="rp-lbl">' + labelItem1 + '</div><div class="rp-val hl-base">' + yen(p1) + '</div></div>'
-    + '<div class="rp"><div class="rp-lbl">' + labelItem2 + '</div><div class="rp-val hl-staff-a">' + (c.a!==''?yen(c.a):'—') + '</div></div>'
-    + '<div class="rp"><div class="rp-lbl">' + labelItem3 + '</div><div class="rp-val hl-staff-b">' + (c.b!==''?yen(c.b):'—') + '</div></div>'
-    + '<div class="rp"><div class="rp-lbl">' + labelItem4 + '</div><div class="rp-val hl-staff-c">' + (c.c!==''?yen(c.c):'—') + '</div></div>'
-    + '<div class="rp"><div class="rp-lbl">' + labelItem5 + '</div><div class="rp-val hl-staff-d">' + (c.d!==''?yen(c.d):'—') + '</div></div>'
-    + '<div class="rp"><div class="rp-lbl">' + labelUnit + '</div><div class="rp-val hl-unit">' + (unitVal ? '¥' + unitVal : '—') + '</div></div>';
+    '<div class="rp"' + itemColorStyle('base') + '><div class="rp-lbl">' + escapeHtml(labelItem1) + '</div><div class="rp-val hl-base">' + yen(p1) + '</div></div>'
+    + '<div class="rp"' + itemColorStyle('staffA') + '><div class="rp-lbl">' + escapeHtml(labelItem2) + '</div><div class="rp-val hl-staff-a">' + (c.a!==''?yen(c.a):'—') + '</div></div>'
+    + '<div class="rp"' + itemColorStyle('staffB') + '><div class="rp-lbl">' + escapeHtml(labelItem3) + '</div><div class="rp-val hl-staff-b">' + (c.b!==''?yen(c.b):'—') + '</div></div>'
+    + '<div class="rp"' + itemColorStyle('staffC') + '><div class="rp-lbl">' + escapeHtml(labelItem4) + '</div><div class="rp-val hl-staff-c">' + (c.c!==''?yen(c.c):'—') + '</div></div>'
+    + '<div class="rp"' + itemColorStyle('staffD') + '><div class="rp-lbl">' + escapeHtml(labelItem5) + '</div><div class="rp-val hl-staff-d">' + (c.d!==''?yen(c.d):'—') + '</div></div>'
+    + '<div class="rp"' + itemColorStyle('unit') + '><div class="rp-lbl">' + escapeHtml(labelUnit) + '</div><div class="rp-val hl-unit">' + (unitVal ? '¥' + unitVal : '—') + '</div></div>';
 
   document.getElementById('res').classList.add('on');
 }
@@ -1490,14 +1826,14 @@ function tick(){
   document.getElementById('liveTime').textContent = f;
   document.getElementById('nowTime').textContent = f;
   if(st){
-    var diff = Math.floor((now - st) / 60000);
+    var diff = Math.max(0, Math.floor((now - st) / 60000));
     document.getElementById('elapsed').textContent = diff + ' ' + t.minUnit;
     renderMainList();
   }
 }
 
 document.getElementById('btnUpd').onclick = function(){
-  st = new Date();
+  st = round5min(new Date());
   document.getElementById('startTime').textContent = fmt(st);
   
   if(selectedCourseData){
@@ -1520,11 +1856,13 @@ var modal = document.getElementById('settingModal');
 
 document.getElementById('btnOpenSetting').onclick = function(){
   populateModalFromState();
+  renderDisplayLabelInputs();
   modal.classList.add('open');
 };
 
 document.getElementById('btnCloseSetting').onclick = function(){
   modal.classList.remove('open');
+  window.dispatchEvent(new Event('settingsClosed'));
 };
 
 function formatLabelText(name, pct, yenVal){
@@ -1585,13 +1923,13 @@ function recalcCard(element){
   var inputD = card.querySelector(".input-staff-d");
 
   var valA = computeStaffPay(price, pctA, yenA);
-  if(inputA && valA !== "") inputA.value = valA;
+  if(inputA) inputA.value = valA !== "" ? valA : "";
 
   var valB = computeStaffPay(price, pctB, yenB);
-  if(inputB && valB !== "") inputB.value = valB;
+  if(inputB) inputB.value = valB !== "" ? valB : "";
 
   var valC = computeStaffPay(price, pctC, yenC);
-  if(inputC && valC !== "") inputC.value = valC;
+  if(inputC) inputC.value = valC !== "" ? valC : "";
 
   var valD = computeStaffPay(price, pctD, yenD);
   if(inputD) inputD.value = valD !== "" ? valD : "";
@@ -1614,6 +1952,8 @@ function applyBasicSettingsToAllCourses(showToastFlag){
   var nameD = document.getElementById("cfg-item5-name").value || t.custom5;
   var pctD = document.getElementById("cfg-item5-pct").value;
   var yenD = document.getElementById("cfg-item5-yen").value;
+  var baseName = document.getElementById('cfg-item1-name').value.trim() || t.cardBasePrice;
+  var unitName = document.getElementById('cfg-unit-name').value.trim() || t.cardUnitPrice;
 
   var cards = document.querySelectorAll(".course-card");
   cards.forEach(function(card){
@@ -1624,6 +1964,8 @@ function applyBasicSettingsToAllCourses(showToastFlag){
     if(unitElem){
       unitElem.textContent = time > 0 ? "¥" + Math.round(price / time) : "¥0";
     }
+    card.querySelector('.lbl-base').textContent = baseName;
+    card.querySelector('.badge-sub').textContent = unitName;
 
     var lblA = card.querySelector(".lbl-staff-a");
     var lblB = card.querySelector(".lbl-staff-b");
@@ -1641,13 +1983,13 @@ function applyBasicSettingsToAllCourses(showToastFlag){
     var inputD = card.querySelector(".input-staff-d");
 
     var valA = computeStaffPay(price, pctA, yenA);
-    if(inputA && valA !== "") inputA.value = valA;
+    if(inputA) inputA.value = valA !== "" ? valA : "";
 
     var valB = computeStaffPay(price, pctB, yenB);
-    if(inputB && valB !== "") inputB.value = valB;
+    if(inputB) inputB.value = valB !== "" ? valB : "";
 
     var valC = computeStaffPay(price, pctC, yenC);
-    if(inputC && valC !== "") inputC.value = valC;
+    if(inputC) inputC.value = valC !== "" ? valC : "";
 
     var valD = computeStaffPay(price, pctD, yenD);
     if(inputD) inputD.value = valD !== "" ? valD : "";
@@ -1710,45 +2052,47 @@ function addNewCourse(){
         <input type="number" class="input-time" value="${time}" oninput="recalcCard(this)">
         <span class="time-unit">${t.minUnit}</span>
       </div>
-      <input type="text" class="input-course-name" value="${t.newCourseName}" placeholder="${t.courseNamePlaceholder}">
-      <div class="unit-badge">
-        <span class="badge-sub">${t.cardUnitPrice}</span>
+      <div class="course-name-control"><input type="text" class="input-course-name" value="${escapeHtml(t.newCourseName)}" placeholder="${escapeHtml(t.courseNamePlaceholder)}" oninput="updateCourseNamePreview(this)"><input type="color" class="course-color-control" value="${defaultCourseColor(t.newCourseName)}" aria-label="コース名の背景色" oninput="setCourseNameColor(this)"></div>
+      <div class="unit-badge" data-color-role="unit"${itemColorStyle('unit')}>
+        <span class="badge-sub">${escapeHtml(document.getElementById('cfg-unit-name').value.trim() || t.cardUnitPrice)}</span>
         <span class="badge-main unit-val">¥${Math.round(base / time)}</span>
       </div>
-      <button type="button" class="btn-del" onclick="deleteCard(this)">${t.cardDelete}</button>
+      <button type="button" class="btn-del" onclick="deleteCard(this)">${escapeHtml(t.cardDelete)}</button>
     </div>
     <div class="card-row-bottom">
-      <div class="amt-col">
-        <span class="amt-label lbl-base">${t.cardBasePrice}</span>
+      <div class="amt-col" data-color-role="base">
+        <span class="amt-label lbl-base">${escapeHtml(document.getElementById('cfg-item1-name').value.trim() || t.cardBasePrice)}</span>
         <input type="number" class="input-amt input-base" value="${base}" oninput="recalcCard(this)">
       </div>
-      <div class="amt-col">
-        <span class="amt-label lbl-staff-a">${formatLabelText(nameA, pctA, yenA)}</span>
+      <div class="amt-col" data-color-role="staffA">
+        <span class="amt-label lbl-staff-a">${escapeHtml(formatLabelText(nameA, pctA, yenA))}</span>
         <input type="number" class="input-amt input-staff-a" value="${valA}">
       </div>
-      <div class="amt-col">
-        <span class="amt-label lbl-staff-b">${formatLabelText(nameB, pctB, yenB)}</span>
+      <div class="amt-col" data-color-role="staffB">
+        <span class="amt-label lbl-staff-b">${escapeHtml(formatLabelText(nameB, pctB, yenB))}</span>
         <input type="number" class="input-amt input-staff-b" value="${valB}">
       </div>
-      <div class="amt-col">
-        <span class="amt-label lbl-staff-c">${formatLabelText(nameC, pctC, yenC)}</span>
+      <div class="amt-col" data-color-role="staffC">
+        <span class="amt-label lbl-staff-c">${escapeHtml(formatLabelText(nameC, pctC, yenC))}</span>
         <input type="number" class="input-amt input-staff-c" value="${valC}">
       </div>
-      <div class="amt-col">
-        <span class="amt-label lbl-staff-d">${formatLabelText(nameD, pctD, yenD)}</span>
+      <div class="amt-col" data-color-role="staffD">
+        <span class="amt-label lbl-staff-d">${escapeHtml(formatLabelText(nameD, pctD, yenD))}</span>
         <input type="number" class="input-amt input-staff-d" value="${valD}" placeholder="-">
       </div>
     </div>
   `;
   container.appendChild(newCard);
+  refreshColorPreviews();
   newCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
 function populateModalFromState(){
   var t = I18N[currentLang];
   var bs = appState.basicSettings;
+  renderDisplayLabelInputs();
 
-  document.getElementById("setting-store-name").value = bs.storeName || "Thai Topaz";
+  document.getElementById("setting-store-name").value = bs.storeName || "";
 
   // ① 基本コース料金 ＆ ② 時間単価(分)
   var input1 = document.getElementById("cfg-item1-name");
@@ -1820,115 +2164,136 @@ function populateModalFromState(){
 
     var card = document.createElement("div");
     card.className = "course-card";
+    card.dataset.coursePayload = JSON.stringify(c);
     card.innerHTML = `
       <div class="card-row-top">
         <div class="time-wrap">
           <input type="number" class="input-time" value="${time}" oninput="recalcCard(this)">
           <span class="time-unit">${t.minUnit}</span>
         </div>
-        <input type="text" class="input-course-name" value="${c.name || ''}" placeholder="${t.courseNamePlaceholder}">
-        <div class="unit-badge">
-          <span class="badge-sub">${t.cardUnitPrice}</span>
+        <div class="course-name-control"><input type="text" class="input-course-name" value="${escapeHtml(c.name || '')}" placeholder="${escapeHtml(t.courseNamePlaceholder)}" oninput="updateCourseNamePreview(this)"><input type="color" class="course-color-control" value="${validHexColor(c.nameColor) || defaultCourseColor(c.name)}" aria-label="コース名の背景色" oninput="setCourseNameColor(this)"></div>
+        <div class="unit-badge" data-color-role="unit"${itemColorStyle('unit')}>
+          <span class="badge-sub">${escapeHtml(resolveItemName('unitPrice', bs.unitName))}</span>
           <span class="badge-main unit-val">¥${unitPrice}</span>
         </div>
-        <button type="button" class="btn-del" onclick="deleteCard(this)">${t.cardDelete}</button>
+        <button type="button" class="btn-del" onclick="deleteCard(this)">${escapeHtml(t.cardDelete)}</button>
       </div>
       <div class="card-row-bottom">
-        <div class="amt-col">
-          <span class="amt-label lbl-base">${t.cardBasePrice}</span>
+        <div class="amt-col" data-color-role="base">
+          <span class="amt-label lbl-base">${escapeHtml(resolveItemName('baseCoursePrice', bs.item1Name))}</span>
           <input type="number" class="input-amt input-base" value="${price}" oninput="recalcCard(this)">
         </div>
-        <div class="amt-col">
-          <span class="amt-label lbl-staff-a">${formatLabelText(nameA, pctA, yenA)}</span>
+        <div class="amt-col" data-color-role="staffA">
+          <span class="amt-label lbl-staff-a">${escapeHtml(formatLabelText(nameA, pctA, yenA))}</span>
           <input type="number" class="input-amt input-staff-a" value="${c.a != null ? c.a : ''}">
         </div>
-        <div class="amt-col">
-          <span class="amt-label lbl-staff-b">${formatLabelText(nameB, pctB, yenB)}</span>
+        <div class="amt-col" data-color-role="staffB">
+          <span class="amt-label lbl-staff-b">${escapeHtml(formatLabelText(nameB, pctB, yenB))}</span>
           <input type="number" class="input-amt input-staff-b" value="${c.b != null ? c.b : ''}">
         </div>
-        <div class="amt-col">
-          <span class="amt-label lbl-staff-c">${formatLabelText(nameC, pctC, yenC)}</span>
+        <div class="amt-col" data-color-role="staffC">
+          <span class="amt-label lbl-staff-c">${escapeHtml(formatLabelText(nameC, pctC, yenC))}</span>
           <input type="number" class="input-amt input-staff-c" value="${c.c != null ? c.c : ''}">
         </div>
-        <div class="amt-col">
-          <span class="amt-label lbl-staff-d">${formatLabelText(nameD, pctD, yenD)}</span>
+        <div class="amt-col" data-color-role="staffD">
+          <span class="amt-label lbl-staff-d">${escapeHtml(formatLabelText(nameD, pctD, yenD))}</span>
           <input type="number" class="input-amt input-staff-d" value="${c.d != null ? c.d : ''}" placeholder="-">
         </div>
       </div>
     `;
     container.appendChild(card);
   });
+  refreshColorPreviews();
 }
 
-function saveAllSettings(){
+async function saveAllSettings(){
   var t = I18N[currentLang];
   try {
-    var basicSettings = {
-      storeName: document.getElementById("setting-store-name").value.trim() || "Thai Topaz",
+    var currentBasic = appState.basicSettings || DEFAULT_BASIC_SETTINGS;
+    var basicSettings = Object.assign({}, currentBasic, {
+      storeName: document.getElementById("setting-store-name").value.trim(),
       item1Name: document.getElementById("cfg-item1-name").value.trim() || t.baseCoursePrice,
-      item2: {
+      item2: Object.assign({}, currentBasic.item2 || {}, {
         name: document.getElementById("cfg-item2-name").value.trim() || t.staffA,
         pct: document.getElementById("cfg-item2-pct").value.trim(),
         yen: document.getElementById("cfg-item2-yen").value.trim()
-      },
-      item3: {
+      }),
+      item3: Object.assign({}, currentBasic.item3 || {}, {
         name: document.getElementById("cfg-item3-name").value.trim() || t.staffB,
         pct: document.getElementById("cfg-item3-pct").value.trim(),
         yen: document.getElementById("cfg-item3-yen").value.trim()
-      },
-      item4: {
+      }),
+      item4: Object.assign({}, currentBasic.item4 || {}, {
         name: document.getElementById("cfg-item4-name").value.trim() || t.staffC,
         pct: document.getElementById("cfg-item4-pct").value.trim(),
         yen: document.getElementById("cfg-item4-yen").value.trim()
-      },
-      item5: {
+      }),
+      item5: Object.assign({}, currentBasic.item5 || {}, {
         name: document.getElementById("cfg-item5-name").value.trim() || t.custom5,
         pct: document.getElementById("cfg-item5-pct").value.trim(),
         yen: document.getElementById("cfg-item5-yen").value.trim()
-      },
+      }),
       unitName: document.getElementById("cfg-unit-name").value.trim() || t.unitPrice
-    };
+    });
 
     var courses = [];
     var cards = document.querySelectorAll(".course-card");
     cards.forEach(function(card){
-      courses.push({
+      var originalCourse = {};
+      try { originalCourse = JSON.parse(card.dataset.coursePayload || '{}'); } catch(e) { originalCourse = {}; }
+      courses.push(Object.assign({}, originalCourse, {
         m: parseInt(card.querySelector(".input-time").value) || 0,
         name: card.querySelector(".input-course-name").value.trim() || t.all,
         price: parseInt(card.querySelector(".input-base").value) || 0,
         a: card.querySelector(".input-staff-a").value.trim(),
         b: card.querySelector(".input-staff-b").value.trim(),
         c: card.querySelector(".input-staff-c").value.trim(),
-        d: card.querySelector(".input-staff-d").value.trim()
-      });
+        d: card.querySelector(".input-staff-d").value.trim(),
+        nameColor: validHexColor(card.querySelector(".course-color-control").value) || defaultCourseColor(card.querySelector(".input-course-name").value)
+      }));
     });
 
     courses.sort(function(a,b){ return a.m - b.m; });
 
-    appState.basicSettings = basicSettings;
-    appState.courses = courses;
+    var displayLabels = Object.assign({}, appState.displayLabels || {});
+    document.querySelectorAll('#displayLabelInputs input[data-label-key]').forEach(function(input){
+      displayLabels[input.dataset.labelKey] = input.value.trim();
+    });
 
     var payload = {
       basicSettings: basicSettings,
       courses: courses,
+      displayLabels: displayLabels,
+      displayColors: Object.assign({}, appState.displayColors || DEFAULT_DISPLAY_COLORS),
+      settingsSchemaVersion: CURRENT_SETTINGS_SCHEMA_VERSION,
       savedAt: new Date().toISOString()
     };
 
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-    localStorage.setItem("CH_SETTINGS", JSON.stringify(payload));
+    if(!window.cloudStore) throw new Error('クラウド接続が準備できていません。');
+    await window.cloudStore.save(payload);
+    appState.basicSettings = basicSettings;
+    appState.courses = courses;
+    appState.displayLabels = displayLabels;
+    appState.displayColors = payload.displayColors;
 
-    document.getElementById("storeNameText").textContent = basicSettings.storeName;
+    document.getElementById("storeNameText").textContent = displayStoreName(basicSettings.storeName);
+    updateLangUI();
     buildFilters();
     renderMainList();
 
+    selectedCourseData = courses.find(function(c){ return ckey(c) === selectedCourseKey; }) || null;
     if(selectedCourseData){
       var baseStart = getEffectiveStartTime();
       var ss = fmt(baseStart);
       var es = fmt(addM(baseStart, selectedCourseData.m));
       showRes(selectedCourseData, ss, es);
+    } else {
+      selectedCourseKey = null;
+      document.getElementById('res').classList.remove('on');
     }
 
     modal.classList.remove('open');
+    window.dispatchEvent(new Event('settingsClosed'));
     showToast(t.saveToast);
   } catch(err){
     console.error("Save error:", err);
@@ -1941,35 +2306,56 @@ function resetToDefaults(){
   if(confirm(t.resetConfirm)){
     appState.basicSettings = JSON.parse(JSON.stringify(DEFAULT_BASIC_SETTINGS));
     appState.courses = JSON.parse(JSON.stringify(DEFAULT_COURSES));
+    appState.displayLabels = {};
+    appState.displayColors = JSON.parse(JSON.stringify(DEFAULT_DISPLAY_COLORS));
     populateModalFromState();
   }
 }
 
-function loadSavedSettings(){
-  try {
-    var savedLang = localStorage.getItem('thai_topaz_lang');
-    if(savedLang && I18N[savedLang]) currentLang = savedLang;
-
-    var raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("CH_SETTINGS");
-    if(raw){
-      var parsed = JSON.parse(raw);
-      if(parsed.basicSettings) appState.basicSettings = parsed.basicSettings;
-      if(parsed.courses && Array.isArray(parsed.courses) && parsed.courses.length > 0){
-        appState.courses = parsed.courses;
-      }
-    }
-  } catch(e){
-    console.warn("Load error, using defaults:", e);
+function applySettingsPayload(parsed){
+  var migrated = normalizeSettingsPayload(parsed);
+  appState.basicSettings = migrated.basicSettings;
+  appState.displayLabels = migrated.displayLabels;
+  appState.displayColors = migrated.displayColors;
+  appState.courses = migrated.courses;
+  selectedCourseData = appState.courses.find(function(c){ return ckey(c) === selectedCourseKey; }) || null;
+  if(!selectedCourseData){
+    selectedCourseKey = null;
+    document.getElementById('res').classList.remove('on');
   }
-
-  document.getElementById("storeNameText").textContent = appState.basicSettings.storeName || "Thai Topaz";
+  document.getElementById("storeNameText").textContent = displayStoreName(appState.basicSettings.storeName);
   updateLangUI();
   buildFilters();
   renderMainList();
+  refreshColorPreviews();
 }
 
+window.applyCloudSettings = applySettingsPayload;
+window.normalizeSettingsPayload = normalizeSettingsPayload;
+window.getDefaultSettings = function(){
+  return {
+    basicSettings: JSON.parse(JSON.stringify(DEFAULT_BASIC_SETTINGS)),
+    courses: JSON.parse(JSON.stringify(DEFAULT_COURSES)),
+    displayLabels: {},
+    displayColors: JSON.parse(JSON.stringify(DEFAULT_DISPLAY_COLORS)),
+    settingsSchemaVersion: CURRENT_SETTINGS_SCHEMA_VERSION
+  };
+};
+
+function loadSavedSettings(){
+  try {
+    var requestedLang = new URLSearchParams(window.location.search).get('lang');
+    if(requestedLang && I18N[requestedLang]) currentLang = requestedLang;
+    var savedLang = localStorage.getItem('time_manager_lang');
+    if(!requestedLang && savedLang && I18N[savedLang]) currentLang = savedLang;
+  } catch(e) { console.warn('Language load failed:', e); }
+  applySettingsPayload(window.getDefaultSettings());
+}
+
+loadSavedSettings();
 window.addEventListener("DOMContentLoaded", function(){
-  loadSavedSettings();
+  document.getElementById('cfg-item1-name').addEventListener('input', autoRecalcAll);
+  document.getElementById('cfg-unit-name').addEventListener('input', autoRecalcAll);
   tick();
   setInterval(function(){
     if(!st){
@@ -1978,7 +2364,13 @@ window.addEventListener("DOMContentLoaded", function(){
       document.getElementById('nowTime').textContent = f;
     }
   }, 10000);
+  if(location.protocol === 'https:' && 'serviceWorker' in navigator){
+    navigator.serviceWorker.register('sw.js').catch(function(err){ console.warn('Offline setup failed:', err); });
+  }
 });
 </script>
+<script type="module" src="cloud.js?v=1.53" onerror="document.getElementById('accessDescription').textContent='クラウド用プログラムを読み込めませんでした。通信を確認して再読み込みしてください。'"></script>
 </body>
 </html>
+
+

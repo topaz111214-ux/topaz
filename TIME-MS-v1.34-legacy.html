@@ -1,0 +1,1985 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Thai Topaz">
+<title>Thai Topaz｜時間計算・施術タイマー</title>
+<style>
+/* CSS Reset & Base */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  height: 100%;
+  background: #e8e8ed;
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Segoe UI", Roboto, sans-serif;
+  color: #1c1c1e;
+}
+
+/* スピンボタン（上下矢印）非表示 */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] { -moz-appearance: textfield; }
+
+/* 全体レイアウト */
+.outer {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 100%;
+  background: #e8e8ed;
+  padding: 0;
+}
+.app {
+  width: 100%;
+  max-width: 440px;
+  min-height: 100vh;
+  background: #f2f2f7;
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+  gap: 8px;
+  position: relative;
+}
+
+/* バージョンバッジスタイル */
+.modal-hdr-ver {
+  font-size: 11px;
+  font-weight: 700;
+  color: #475569;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  padding: 1.5px 7px;
+  border-radius: 10px;
+  letter-spacing: 0.3px;
+  margin-left: 6px;
+  display: inline-flex;
+  align-items: center;
+}
+.modal-ftr-ver {
+  font-size: 11px;
+  color: #94a3b8;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  padding-right: 4px;
+}
+
+/* ヘッダー */
+.hdr {
+  background: #1a6fa8;
+  border-radius: 10px;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+.hdr-left { display: flex; align-items: center; gap: 8px; }
+.hdr-t { font-size: 17px; font-weight: 700; color: #fff; }
+.hdr-right { display: flex; align-items: center; gap: 8px; }
+.hdr-c { font-size: 15px; color: rgba(255,255,255,.9); font-variant-numeric: tabular-nums; }
+
+/* 言語切り替え */
+.lang-switch {
+  display: flex;
+  background: rgba(0,0,0,.15);
+  border-radius: 6px;
+  padding: 2px;
+  gap: 2px;
+}
+.lang-btn {
+  background: none;
+  border: none;
+  color: rgba(255,255,255,.8);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: all .15s;
+}
+.lang-btn.on { background: #fff; color: #1a6fa8; }
+
+/* 歯車ボタン */
+.btn-setting {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #fff;
+  padding: 5px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-tap-highlight-color: transparent;
+  transition: background .2s;
+}
+.btn-setting:active { background: rgba(255,255,255,.25); }
+.btn-setting svg { width: 18px; height: 18px; stroke: currentColor; }
+
+/* レイアウトグリッド */
+.main-grid { display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.pane-ctrl { display: flex; flex-direction: column; gap: 8px; }
+.pane-list { display: flex; flex-direction: column; gap: 8px; flex: 1; }
+
+/* タイマーエリア */
+.trow { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; flex-shrink: 0; }
+.tc {
+  background: #fff;
+  border-radius: 8px;
+  padding: 6px 6px;
+  text-align: center;
+  box-shadow: 0 1px 2px rgba(0,0,0,.06);
+}
+.tc .lbl { font-size: 11px; color: #8e8e93; white-space: nowrap; }
+.tc .val { font-size: 18px; font-weight: 600; color: #1c1c1e; font-variant-numeric: tabular-nums; }
+.tc.hl .val { color: #1a6fa8; }
+
+.btn-upd {
+  width: 100%;
+  padding: 12px;
+  background: #1a6fa8;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn-upd:active { background: #145d8f; transform: scale(.98); }
+
+/* 選択詳細ボックス */
+.res {
+  background: #e9f7ee;
+  border: 1.5px solid #34c759;
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: none;
+}
+.res.on { display: block; }
+.res-lbl { font-size: 12px; color: #1e7e34; font-weight: 600; margin-bottom: 6px; }
+.res-course { font-size: 16px; font-weight: 700; color: #1c1c1e; text-align: center; margin-bottom: 8px; }
+.time-boxes { display: grid; grid-template-columns: 1fr auto 1fr; gap: 6px; align-items: center; margin-bottom: 10px; }
+.tbox { background: #fff; border: 1.5px solid #1a6fa8; border-radius: 10px; padding: 8px 6px; text-align: center; }
+.tbox.end { border-color: #d32f2f; }
+.tbox-lbl { font-size: 11px; color: #8e8e93; margin-bottom: 2px; }
+.tbox-val { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; color: #1a6fa8; }
+.tbox.end .tbox-val { color: #d32f2f; }
+.arrow { font-size: 20px; color: #8e8e93; text-align: center; }
+
+/* 5項目＋単価の価格表示 */
+.res-prices { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; margin-bottom: 7px; }
+@media(max-width:380px){
+  .res-prices { grid-template-columns: repeat(2,1fr); }
+}
+.rp {
+  background: #fff;
+  border-radius: 8px;
+  padding: 6px 4px;
+  text-align: center;
+  box-shadow: 0 1px 2px rgba(0,0,0,.04);
+}
+.rp-lbl {
+  font-size: 10.5px;
+  color: #64748b;
+  margin-bottom: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+}
+.rp-val {
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+/* 金額色分け */
+.rp-val.hl-base { color: #0f172a; }
+.rp-val.hl-staff-a { color: #1d4ed8; }
+.rp-val.hl-staff-b { color: #059669; }
+.rp-val.hl-staff-c { color: #d97706; }
+.rp-val.hl-staff-d { color: #7c3aed; }
+.rp-val.hl-unit { color: #047857; }
+
+/* フィルター */
+.filter-row { display: flex; gap: 5px; overflow-x: auto; flex-shrink: 0; padding-bottom: 2px; }
+.ftab {
+  flex-shrink: 0;
+  padding: 6px 13px;
+  border: 1px solid #d1d1d6;
+  border-radius: 20px;
+  background: #fff;
+  font-size: 13px;
+  cursor: pointer;
+  color: #8e8e93;
+  -webkit-tap-highlight-color: transparent;
+}
+.ftab.on { border-color: #1a6fa8; background: #e8f2fa; color: #1a6fa8; font-weight: 600; }
+
+/* コース一覧 */
+.clist {
+  background: transparent;
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.tg-row {
+  background: #ffffff;
+  border-radius: 8px;
+  padding: 5px 8px;
+  box-shadow: 0 1px 2px rgba(0,0,0,.05);
+  border: 1px solid #eef2f6;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tg-time-col {
+  width: 58px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  border-right: 1px solid #f1f5f9;
+  padding-right: 4px;
+}
+.tg-min {
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: baseline;
+  gap: 1px;
+}
+.tg-unit {
+  font-size: 10px;
+  font-weight: 400;
+  color: #64748b;
+}
+.tg-calc {
+  font-size: 10.5px;
+  color: #0284c7;
+  font-weight: 600;
+  margin-top: 2px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.tg-items-col {
+  display: flex;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.tg-item-btn {
+  flex: 1 1 0;
+  min-width: 78px;
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 6px 4px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: all .15s ease;
+  text-align: center;
+  user-select: none;
+}
+.tg-item-btn:active {
+  transform: scale(0.97);
+  background: #f1f5f9;
+}
+
+.tg-item-btn.selected {
+  background: #e9f7ee !important;
+  border-color: #34c759 !important;
+  box-shadow: 0 0 0 1px #34c759;
+}
+.tg-item-btn.selected .tg-price {
+  color: #166534;
+}
+
+.c-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1.5px 4px;
+  border-radius: 4px;
+  white-space: nowrap;
+  line-height: 1.2;
+  letter-spacing: -0.2px;
+  text-align: center;
+  flex-shrink: 0;
+}
+.nm-thai { background: #e3f0fd; color: #1565c0; }
+.nm-oil { background: #fff3e0; color: #b76000; }
+.nm-topaz { background: #fde8ec; color: #b71c1c; }
+.nm-other { background: #eef1f4; color: #495057; }
+
+.tg-price {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0f172a;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+/* PC・デスクトップ対応 */
+@media(min-width: 768px){
+  .outer { padding: 24px 16px; align-items: flex-start; }
+  .app {
+    max-width: 980px;
+    min-height: auto;
+    border-radius: 16px;
+    box-shadow: 0 6px 28px rgba(0,0,0,.15);
+    padding: 14px;
+    gap: 12px;
+  }
+  .main-grid { display: grid; grid-template-columns: 380px 1fr; gap: 14px; align-items: start; }
+  .clist { max-height: 580px; }
+}
+
+/* ============================================================
+   設定モーダル
+============================================================ */
+.modal-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+  padding: 8px;
+}
+.modal-overlay.open { display: flex; }
+
+.modal-content {
+  background: #ffffff;
+  border-radius: 12px;
+  width: 100%;
+  max-width: 600px;
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 10px 35px rgba(0,0,0,.22);
+  overflow: hidden;
+  position: relative;
+  border: 1px solid #cbd5e1;
+}
+
+#save-toast {
+  display: none;
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #10b981;
+  color: #ffffff;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: bold;
+  z-index: 1000;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.25);
+}
+
+/* ヘッダー */
+.modal-hdr {
+  background: #ffffff;
+  border-bottom: 1px solid #f1f5f9;
+  padding: 12px 14px 10px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-shrink: 0;
+}
+.modal-hdr-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.modal-hdr-icon {
+  font-size: 17px;
+  color: #8b5cf6;
+}
+.modal-hdr-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1e293b;
+}
+.modal-close {
+  background: none;
+  border: none;
+  font-size: 20px;
+  color: #94a3b8;
+  cursor: pointer;
+  line-height: 1;
+  padding: 2px 6px;
+}
+.modal-close:hover { color: #64748b; }
+
+/* モーダル本文 */
+.modal-body {
+  padding: 10px;
+  overflow-y: auto;
+  max-height: calc(92vh - 110px);
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* 基本設定ボックス */
+.basic-cfg-box {
+  background: #f0f7ff;
+  border: 1px solid #bae6fd;
+  border-radius: 8px;
+  padding: 10px 10px 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.basic-cfg-header {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.basic-cfg-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #0284c7;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.pin-icon { font-size: 13px; }
+.basic-cfg-desc {
+  font-size: 11px;
+  color: #0284c7;
+  line-height: 1.35;
+}
+
+.store-name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+  margin-bottom: 2px;
+}
+.store-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #334155;
+  white-space: nowrap;
+}
+.store-input {
+  flex: 1;
+  height: 28px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-size: 12.5px;
+  outline: none;
+}
+.store-input:focus { border-color: #38bdf8; }
+
+/* 新配置レイアウト（iPhone最適化） */
+.basic-cfg-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.cfg-row-2col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px 6px;
+}
+
+.cfg-cell {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  padding: 3px 6px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.cfg-cell.full-row {
+  width: 100%;
+}
+
+.cfg-badge {
+  color: #0284c7;
+  font-weight: 700;
+  font-size: 13px;
+  width: 16px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.inner-name {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-size: 12px;
+  background: #ffffff;
+  outline: none;
+}
+.inner-name:focus { border-color: #38bdf8; }
+.full-width { width: 100%; }
+
+.inner-pct {
+  width: 36px;
+  height: 28px;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #2563eb;
+  background: #ffffff;
+  outline: none;
+  flex-shrink: 0;
+  padding: 2px 1px;
+}
+.inner-pct:focus { border-color: #38bdf8; }
+
+.inner-yen {
+  width: 58px;
+  height: 28px;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  text-align: right;
+  font-size: 12px;
+  font-weight: 700;
+  color: #059669;
+  background: #ffffff;
+  outline: none;
+  flex-shrink: 0;
+  padding: 2px 5px;
+}
+.inner-yen:focus { border-color: #38bdf8; }
+
+.unit-lbl {
+  font-size: 11.5px;
+  color: #475569;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+/* 一括反映ボタン */
+.btn-apply-all {
+  width: 100%;
+  height: 35px;
+  background: #0080c6;
+  color: #ffffff;
+  border: none;
+  border-radius: 5px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 3px;
+  transition: background .15s;
+}
+.btn-apply-all:hover { background: #0270ad; }
+
+/* コース一覧セクション */
+.courses-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 2px;
+}
+.section-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.section-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0f172a;
+}
+.btn-add-course {
+  background: #10b981;
+  color: #ffffff;
+  border: none;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+.btn-add-course:hover { background: #059669; }
+
+.course-card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.course-card {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  padding: 6px 8px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.card-row-top {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+}
+.time-wrap {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.input-time {
+  width: 52px;
+  height: 28px;
+  text-align: center;
+  font-weight: 700;
+  color: #0f172a;
+  padding: 2px;
+  flex-shrink: 0;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+}
+.time-unit { font-size: 11px; color: #64748b; flex-shrink: 0; }
+.input-course-name {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  height: 28px;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-size: 12.5px;
+}
+.unit-badge {
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  border-radius: 5px;
+  padding: 1px 5px;
+  text-align: right;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.badge-sub { font-size: 8.5px; color: #059669; display: block; line-height: 1; }
+.badge-main { font-size: 11.5px; font-weight: 700; color: #047857; line-height: 1.2; }
+
+.btn-del {
+  background: #ef4444;
+  color: #ffffff;
+  border: none;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 7px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.card-row-bottom {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  padding-top: 4px;
+  border-top: 1px dashed #e2e8f0;
+  -webkit-overflow-scrolling: touch;
+}
+.amt-col {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 56px;
+}
+.amt-label {
+  font-size: 9.5px;
+  color: #475569;
+  margin-bottom: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.input-amt {
+  width: 100%;
+  height: 28px;
+  padding: 2px 3px;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: right;
+  border-radius: 4px;
+  border: 1px solid #cbd5e1;
+}
+
+/* スタッフ金額入力欄＆ラベルのテーマカラー別色分け（A〜D） */
+.input-base {
+  color: #0f172a;
+  border-color: #cbd5e1;
+  background: #ffffff;
+}
+
+/* STAFF(A): ブルー */
+.input-staff-a {
+  color: #1d4ed8 !important;
+  background: #eff6ff !important;
+  border-color: #bfdbfe !important;
+}
+.amt-col .lbl-staff-a {
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+/* STAFF(B): グリーン */
+.input-staff-b {
+  color: #059669 !important;
+  background: #ecfdf5 !important;
+  border-color: #a7f3d0 !important;
+}
+.amt-col .lbl-staff-b {
+  color: #059669;
+  font-weight: 600;
+}
+
+/* STAFF(C): オレンジ */
+.input-staff-c {
+  color: #d97706 !important;
+  background: #fffbeb !important;
+  border-color: #fde68a !important;
+}
+.amt-col .lbl-staff-c {
+  color: #d97706;
+  font-weight: 600;
+}
+
+/* STAFF(D): パープル（色なしを解消・AからDまで全て別のテーマカラーに） */
+.input-staff-d {
+  color: #7c3aed !important;
+  background: #f5f3ff !important;
+  border-color: #ddd6fe !important;
+}
+.amt-col .lbl-staff-d {
+  color: #7c3aed;
+  font-weight: 600;
+}
+
+.modal-ftr {
+  padding: 8px 14px;
+  background: #ffffff;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.btn-save-main {
+  flex: 1;
+  height: 38px;
+  background: #2563eb;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn-save-main:hover { background: #1d4ed8; }
+.btn-reset-main {
+  height: 38px;
+  padding: 0 14px;
+  background: #64748b;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+</style>
+</head>
+<body>
+
+<div class="outer">
+<div class="app">
+  <!-- ヘッダー -->
+  <div class="hdr">
+    <div class="hdr-left">
+      <span class="hdr-t" id="storeNameText">Thai Topaz</span>
+    </div>
+    <div class="hdr-right">
+      <div class="lang-switch">
+        <button class="lang-btn on" id="btnLangJa" onclick="setLang('ja')">JP</button>
+        <button class="lang-btn" id="btnLangEn" onclick="setLang('en')">EN</button>
+        <button class="lang-btn" id="btnLangTh" onclick="setLang('th')">TH</button>
+      </div>
+      <span class="hdr-c" id="liveTime">--:--</span>
+      <button class="btn-setting" id="btnOpenSetting" title="設定" aria-label="設定">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- メインエリア -->
+  <div class="main-grid">
+    <div class="pane-ctrl">
+      <div class="trow">
+        <div class="tc"><div class="lbl" id="lblStartTime">開始時刻</div><div class="val" id="startTime">--:--</div></div>
+        <div class="tc hl"><div class="lbl" id="lblNowTime">現在時刻</div><div class="val" id="nowTime">--:--</div></div>
+        <div class="tc"><div class="lbl" id="lblElapsed">経過時間</div><div class="val" id="elapsed">--分</div></div>
+      </div>
+
+      <button class="btn-upd" id="btnUpd">⏱ 更新（開始時刻をセット）</button>
+
+      <!-- 選択詳細ボックス -->
+      <div class="res" id="res">
+        <div class="res-lbl" id="lblResTitle">✅ 選択コース詳細</div>
+        <div class="res-course" id="rC"></div>
+        <div class="time-boxes">
+          <div class="tbox">
+            <div class="tbox-lbl" id="lblRStart">開始時刻</div>
+            <div class="tbox-val" id="rStart">--:--</div>
+          </div>
+          <div class="arrow">→</div>
+          <div class="tbox end">
+            <div class="tbox-lbl" id="lblREnd">終了時刻</div>
+            <div class="tbox-val" id="rEnd">--:--</div>
+          </div>
+        </div>
+        <!-- 金額5項目＋単価 -->
+        <div class="res-prices" id="resPrices"></div>
+      </div>
+    </div>
+
+    <div class="pane-list">
+      <div class="filter-row" id="filterRow"></div>
+      <div class="clist" id="clist"></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ============================================================
+     設定モーダル（v1.34）
+============================================================ -->
+<div class="modal-overlay" id="settingModal">
+  <div class="modal-content">
+    <div id="save-toast">設定を正常に保存しました！</div>
+
+    <!-- モーダルヘッダー（v1.34バッジ付き） -->
+    <div class="modal-hdr">
+      <div class="modal-hdr-left">
+        <span class="modal-hdr-icon">⚙️</span>
+        <span class="modal-hdr-title" id="lblSettingHdr">設定（基本設定・コース一覧）</span>
+        <span class="modal-hdr-ver" id="appVersionBadge">v1.34</span>
+      </div>
+      <button type="button" class="modal-close" id="btnCloseSetting">✕</button>
+    </div>
+
+    <!-- モーダル本文 -->
+    <div class="modal-body">
+
+      <!-- 1. 基本設定 -->
+      <div class="basic-cfg-box">
+        <div class="basic-cfg-header">
+          <div class="basic-cfg-title">
+            <span class="pin-icon">📌</span>
+            <span id="lblBasicCfgTitle">基本設定（割合％ ＆ 加減算円 設定）</span>
+          </div>
+          <div class="basic-cfg-desc" id="lblBasicCfgDesc">※計算式: (基本料金 × %) ＋ 円。数値を変更すると下のコース一覧へ自動計算されます。</div>
+        </div>
+
+        <div class="store-name-row">
+          <label class="store-label" id="lblStoreName">店舗表示名:</label>
+          <input type="text" id="setting-store-name" value="Thai Topaz" class="store-input">
+        </div>
+
+        <!-- 新配置レイアウト -->
+        <div class="basic-cfg-layout">
+          <!-- 1行目: ① 基本コース料金 ＆ ② 時間単価(分) （2列横並び） -->
+          <div class="cfg-row-2col">
+            <div class="cfg-cell">
+              <span class="cfg-badge">①</span>
+              <input type="text" id="cfg-item1-name" value="基本コース料金" class="inner-name full-width" placeholder="基本料金名">
+            </div>
+            <div class="cfg-cell">
+              <span class="cfg-badge">②</span>
+              <input type="text" id="cfg-unit-name" value="時間単価(分)" class="inner-name full-width" placeholder="単価名称">
+            </div>
+          </div>
+
+          <!-- 2行目: ③ STAFF(A) （1行全幅） -->
+          <div class="cfg-cell full-row">
+            <span class="cfg-badge">③</span>
+            <input type="text" id="cfg-item2-name" value="STAFF(A)" class="inner-name" placeholder="名称" oninput="autoRecalcAll()">
+            <input type="number" id="cfg-item2-pct" value="50" class="inner-pct" placeholder="" oninput="autoRecalcAll()">
+            <span class="unit-lbl">%</span>
+            <input type="number" id="cfg-item2-yen" value="0" class="inner-yen" placeholder="±円" oninput="autoRecalcAll()">
+            <span class="unit-lbl unit-yen-lbl">円</span>
+          </div>
+
+          <!-- 3行目: ④ STAFF(B) （1行全幅） -->
+          <div class="cfg-cell full-row">
+            <span class="cfg-badge">④</span>
+            <input type="text" id="cfg-item3-name" value="STAFF(B)" class="inner-name" placeholder="名称" oninput="autoRecalcAll()">
+            <input type="number" id="cfg-item3-pct" value="50" class="inner-pct" placeholder="" oninput="autoRecalcAll()">
+            <span class="unit-lbl">%</span>
+            <input type="number" id="cfg-item3-yen" value="1000" class="inner-yen" placeholder="±円" oninput="autoRecalcAll()">
+            <span class="unit-lbl unit-yen-lbl">円</span>
+          </div>
+
+          <!-- 4行目: ⑤ STAFF(C) （1行全幅） -->
+          <div class="cfg-cell full-row">
+            <span class="cfg-badge">⑤</span>
+            <input type="text" id="cfg-item4-name" value="STAFF(C)" class="inner-name" placeholder="名称" oninput="autoRecalcAll()">
+            <input type="number" id="cfg-item4-pct" value="50" class="inner-pct" placeholder="" oninput="autoRecalcAll()">
+            <span class="unit-lbl">%</span>
+            <input type="number" id="cfg-item4-yen" value="-1000" class="inner-yen" placeholder="±円" oninput="autoRecalcAll()">
+            <span class="unit-lbl unit-yen-lbl">円</span>
+          </div>
+
+          <!-- 5行目: ⑥ STAFF(D) （1行全幅） -->
+          <div class="cfg-cell full-row">
+            <span class="cfg-badge">⑥</span>
+            <input type="text" id="cfg-item5-name" value="STAFF(D)" class="inner-name" placeholder="名称" oninput="autoRecalcAll()">
+            <input type="number" id="cfg-item5-pct" value="40" class="inner-pct" placeholder="" oninput="autoRecalcAll()">
+            <span class="unit-lbl">%</span>
+            <input type="number" id="cfg-item5-yen" value="" class="inner-yen" placeholder="±円" oninput="autoRecalcAll()">
+            <span class="unit-lbl unit-yen-lbl">円</span>
+          </div>
+        </div>
+
+        <button type="button" class="btn-apply-all" onclick="applyBasicSettingsToAllCourses(true)">
+          <span style="color:#fbbf24;font-size:14px;">⚡</span><span id="btnApplyAllText">基本設定を全コースに一括反映（% ＋ 円 計算）</span>
+        </button>
+      </div>
+
+      <!-- 2. コース一覧セクション -->
+      <div class="courses-section">
+        <div class="section-bar">
+          <span class="section-title" id="lblEditCoursesTitle">コース一覧編集</span>
+          <button type="button" class="btn-add-course" id="btnAddCourse" onclick="addNewCourse()">＋ コース追加</button>
+        </div>
+
+        <div id="course-cards-container" class="course-card-list"></div>
+      </div>
+    </div>
+
+    <!-- モーダルフッター（Ver 1.34 表示付き） -->
+    <div class="modal-ftr">
+      <span class="modal-ftr-ver" id="appVersionFooter">Ver 1.34</span>
+      <button type="button" class="btn-reset-main" id="btnResetMain" onclick="resetToDefaults()">初期値</button>
+      <button type="button" class="btn-save-main" id="btnSaveMain" onclick="saveAllSettings()">設定を保存して閉じる</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     JavaScript ロジック部（v1.34）
+============================================================ -->
+<script>
+var APP_VERSION = "1.34";
+var currentLang = 'ja';
+var STORAGE_KEY = "CH_MANAGER_SETTINGS_DATA_V4";
+
+// 多言語辞書
+var I18N = {
+  ja: {
+    startTime: "開始時刻",
+    nowTime: "現在時刻",
+    elapsed: "経過時間",
+    minUnit: "分",
+    btnUpd: "⏱ 更新（開始時刻をセット）",
+    resTitle: "✅ 選択コース詳細",
+    courseLabel: "分コース ｜ ",
+    endTime: "終了時刻",
+    all: "すべて",
+    
+    // 選択コース詳細
+    basePrice: "基本料金",
+    baseCoursePrice: "基本コース料金",
+    staffA: "STAFF(A)",
+    staffB: "STAFF(B)",
+    staffC: "STAFF(C)",
+    custom5: "STAFF(D)",
+    unitPrice: "時間単価(分)",
+    
+    // 設定モーダルUI
+    settingHdr: "設定（基本設定・コース一覧）",
+    basicCfgTitle: "基本設定（割合％ ＆ 加減算円 設定）",
+    basicCfgDesc: "※計算式: (基本料金 × %) ＋ 円。数値を変更すると下のコース一覧へ自動計算されます。",
+    storeNameLabel: "店舗表示名:",
+    yenUnit: "円",
+    btnApplyAll: "基本設定を全コースに一括反映（% ＋ 円 計算）",
+    editCoursesTitle: "コース一覧編集",
+    btnAddCourse: "＋ コース追加",
+    btnReset: "初期値",
+    btnSave: "設定を保存して閉じる",
+    
+    // プレースホルダー＆入力補助
+    cfgItem1Placeholder: "基本料金名",
+    cfgNamePlaceholder: "名称",
+    cfgUnitPlaceholder: "単価名称",
+    cfgPlusMinusPlaceholder: "±円",
+    
+    // 設定カード内
+    cardBasePrice: "基本料金",
+    cardUnitPrice: "単価(分)",
+    cardDelete: "削除",
+    newCourseName: "新規コース",
+    courseNamePlaceholder: "コース名",
+    
+    // トースト・アラート
+    appliedToast: "⚡ 全コースに基本設定を一括反映しました！",
+    saveToast: "✅ 設定を保存しました！",
+    deleteConfirm: "このコースを削除しますか？",
+    resetConfirm: "設定を初期状態（デフォルトコース）に戻しますか？",
+    saveError: "保存中にエラーが発生しました: "
+  },
+  en: {
+    startTime: "Start Time",
+    nowTime: "Current Time",
+    elapsed: "Elapsed",
+    minUnit: "min",
+    btnUpd: "⏱ Update (Set Start Time)",
+    resTitle: "✅ Selected Course Details",
+    courseLabel: " min Course ｜ ",
+    endTime: "End Time",
+    all: "All",
+    
+    // 選択コース詳細
+    basePrice: "Base Price",
+    baseCoursePrice: "Base Course Price",
+    staffA: "STAFF(A)",
+    staffB: "STAFF(B)",
+    staffC: "STAFF(C)",
+    custom5: "STAFF(D)",
+    unitPrice: "Unit Price (min)",
+    
+    // 設定モーダルUI
+    settingHdr: "Settings (Basic & Courses)",
+    basicCfgTitle: "Basic Settings (% & ±Yen Calculation)",
+    basicCfgDesc: "*Formula: (Base Price × %) + Yen. Changes auto-calculate for the courses below.",
+    storeNameLabel: "Store Name:",
+    yenUnit: "¥",
+    btnApplyAll: "Apply Basic Settings to All Courses",
+    editCoursesTitle: "Edit Course List",
+    btnAddCourse: "+ Add Course",
+    btnReset: "Reset",
+    btnSave: "Save & Close",
+    
+    // プレースホルダー＆入力補助
+    cfgItem1Placeholder: "Base price name",
+    cfgNamePlaceholder: "Name",
+    cfgUnitPlaceholder: "Unit name",
+    cfgPlusMinusPlaceholder: "±¥",
+    
+    // 設定カード内
+    cardBasePrice: "Base Price",
+    cardUnitPrice: "Unit (min)",
+    cardDelete: "Delete",
+    newCourseName: "New Course",
+    courseNamePlaceholder: "Course Name",
+    
+    // トースト・アラート
+    appliedToast: "⚡ Basic settings applied to all courses!",
+    saveToast: "✅ Settings saved successfully!",
+    deleteConfirm: "Do you want to delete this course?",
+    resetConfirm: "Reset all settings to default courses?",
+    saveError: "An error occurred while saving: "
+  },
+  th: {
+    startTime: "เวลาเริ่มต้น",
+    nowTime: "เวลาปัจจุบัน",
+    elapsed: "เวลาที่ใช้ไป",
+    minUnit: "นาที",
+    btnUpd: "⏱ อัปเดต (ตั้งเวลาเริ่มต้น)",
+    resTitle: "✅ รายละเอียดคอร์สที่เลือก",
+    courseLabel: " นาที ｜ ",
+    endTime: "เวลาสิ้นสุด",
+    all: "ทั้งหมด",
+    
+    // 選択コース詳細
+    basePrice: "ราคาหลัก",
+    baseCoursePrice: "ราคาคอร์สหลัก",
+    staffA: "STAFF(A)",
+    staffB: "STAFF(B)",
+    staffC: "STAFF(C)",
+    custom5: "STAFF(D)",
+    unitPrice: "ราคาต่อนาที",
+    
+    // 設定モーダルUI
+    settingHdr: "การตั้งค่า (ค่าพื้นฐานและคอร์ส)",
+    basicCfgTitle: "การตั้งค่าพื้นฐาน (คำนวณ % และ ±เยน)",
+    basicCfgDesc: "*สูตร: (ราคาหลัก × %) + เยน จะคำนวณในรายการคอร์สด้านล่างโดยอัตโนมัติ",
+    storeNameLabel: "ชื่อร้าน:",
+    yenUnit: "เยน",
+    btnApplyAll: "นำการตั้งค่าพื้นฐานไปใช้กับทุกคอร์ส",
+    editCoursesTitle: "แก้ไขรายการคอร์ส",
+    btnAddCourse: "+ เพิ่มคอร์ส",
+    btnReset: "ค่าเริ่มต้น",
+    btnSave: "บันทึกและปิด",
+    
+    // プレースホルダー＆入力補助
+    cfgItem1Placeholder: "ชื่อราคาหลัก",
+    cfgNamePlaceholder: "ชื่อ",
+    cfgUnitPlaceholder: "ชื่อราคาต่อนาที",
+    cfgPlusMinusPlaceholder: "±เยน",
+    
+    // 設定カード内
+    cardBasePrice: "ราคาหลัก",
+    cardUnitPrice: "ราคา/นาที",
+    cardDelete: "ลบ",
+    newCourseName: "คอร์สใหม่",
+    courseNamePlaceholder: "ชื่อคอร์ส",
+    
+    // トースト・アラート
+    appliedToast: "⚡ นำการตั้งค่าพื้นฐานไปใช้กับทุกคอร์สเรียบร้อยแล้ว!",
+    saveToast: "✅ บันทึกการตั้งค่าเรียบร้อยแล้ว!",
+    deleteConfirm: "ต้องการลบคอร์สนี้หรือไม่?",
+    resetConfirm: "ต้องการรีเซ็ตการตั้งค่ากลับเป็นค่าเริ่มต้นหรือไม่?",
+    saveError: "เกิดข้อผิดพลาดในการบันทึก: "
+  }
+};
+
+var DEFAULT_BASIC_SETTINGS = {
+  storeName: "Thai Topaz",
+  item1Name: "基本コース料金",
+  item2: { name: "STAFF(A)", pct: "50", yen: "0" },
+  item3: { name: "STAFF(B)", pct: "50", yen: "1000" },
+  item4: { name: "STAFF(C)", pct: "50", yen: "-1000" },
+  item5: { name: "STAFF(D)", pct: "40", yen: "" },
+  unitName: "時間単価(分)"
+};
+
+var DEFAULT_COURSES = [
+  { m: 20,  name: 'Topaz',          price: 6000,  a: 3000, b: 4000, c: 2000, d: '' },
+  { m: 30,  name: 'Thai',           price: 5000,  a: 2500, b: 3500, c: 1500, d: '' },
+  { m: 40,  name: 'Topaz',          price: 7500,  a: 3800, b: 4800, c: 2800, d: '' },
+  { m: 60,  name: 'Special Course', price: 9000,  a: 4500, b: 5500, c: 3500, d: '' },
+  { m: 60,  name: 'Thai',           price: 7000,  a: 3500, b: 4500, c: 2500, d: '' },
+  { m: 60,  name: 'Oil',            price: 9000,  a: 4500, b: 5500, c: 3500, d: '' },
+  { m: 70,  name: 'Topaz',          price: 11000, a: 5500, b: 6500, c: 4500, d: '' },
+  { m: 90,  name: 'Thai',           price: 9000,  a: 4500, b: 5500, c: 3500, d: '' },
+  { m: 90,  name: 'Oil',            price: 12000, a: 6000, b: 7000, c: 5000, d: '' },
+  { m: 100, name: 'Topaz',          price: 14000, a: 7000, b: 8000, c: 6000, d: '' },
+  { m: 120, name: 'Thai',           price: 12000, a: 6000, b: 7000, c: 5000, d: '' },
+  { m: 120, name: 'Oil',            price: 15000, a: 7500, b: 8500, c: 6500, d: '' },
+  { m: 120, name: 'Topaz',          price: 17000, a: 8500, b: 9500, c: 7500, d: '' },
+  { m: 150, name: 'Oil',            price: 18000, a: 9000, b: 10000, c: 8000, d: '' },
+  { m: 150, name: 'Topaz',          price: 20000, a: 10000, b: 11000, c: 9000, d: '' },
+  { m: 180, name: 'Oil',            price: 21000, a: 10500, b: 11500, c: 9500, d: '' },
+  { m: 180, name: 'Topaz',          price: 23000, a: 11500, b: 12500, c: 10500, d: '' }
+];
+
+var appState = {
+  basicSettings: JSON.parse(JSON.stringify(DEFAULT_BASIC_SETTINGS)),
+  courses: JSON.parse(JSON.stringify(DEFAULT_COURSES))
+};
+
+var st = null, currentFilter = 'all', selectedCourseKey = null, iv = null, selectedCourseData = null;
+
+function fmt(d){ return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); }
+function addM(d,m){ return new Date(d.getTime()+m*60000); }
+function yen(n){ return (n!=null && n!=='') ? '¥'+Number(n).toLocaleString() : '—'; }
+function ckey(c){ return c.m + '_' + c.name + '_' + c.price; }
+function nbadge(n){
+  if(!n) return 'nm-other';
+  if(n.indexOf('Thai') !== -1) return 'nm-thai';
+  if(n.indexOf('Oil') !== -1) return 'nm-oil';
+  if(n.indexOf('Topaz') !== -1) return 'nm-topaz';
+  return 'nm-other';
+}
+
+function round5min(d) {
+  var dt = new Date(d.getTime());
+  var m = dt.getMinutes();
+  var rem = m % 5;
+  var roundedM = (rem < 3) ? (m - rem) : (m + (5 - rem));
+  dt.setMinutes(roundedM, 0, 0);
+  return dt;
+}
+
+function getEffectiveStartTime() {
+  return round5min(st || new Date());
+}
+
+function resolveItemName(itemKey, customName) {
+  var t = I18N[currentLang];
+  var defaultNames = [
+    '基本コース料金', '基本料金', 'Base Course Price', 'Base Price', 'ราคาคอร์สหลัก', 'ราคาหลัก',
+    'STAFF(A)', 'พนักงาน(A)',
+    'STAFF(B)', 'พนักงาน(B)',
+    'STAFF(C)', 'พนักงาน(C)',
+    'STAFF(D)', '任意⑤', 'Option ⑤', 'Option 5', 'Custom ⑤', 'Custom 5', 'ตัวเลือก ⑤',
+    '時間単価(分)', '時間単価', 'Unit Price (min)', 'Unit Price', 'ราคาต่อนาที'
+  ];
+  if (!customName || defaultNames.indexOf(customName.trim()) !== -1) {
+    return t[itemKey] || customName;
+  }
+  return customName;
+}
+
+function setLang(lang){
+  if(!I18N[lang]) return;
+  currentLang = lang;
+  localStorage.setItem('thai_topaz_lang', lang);
+  updateLangUI();
+  buildFilters();
+  renderMainList();
+  tick();
+  if(selectedCourseData){
+    var baseStart = getEffectiveStartTime();
+    var ss = fmt(baseStart);
+    var es = fmt(addM(baseStart, selectedCourseData.m));
+    showRes(selectedCourseData, ss, es);
+  }
+}
+
+function updateLangUI(){
+  var t = I18N[currentLang];
+  document.getElementById('btnLangJa').className = 'lang-btn' + (currentLang==='ja'?' on':'');
+  document.getElementById('btnLangEn').className = 'lang-btn' + (currentLang==='en'?' on':'');
+  document.getElementById('btnLangTh').className = 'lang-btn' + (currentLang==='th'?' on':'');
+
+  // メイン画面
+  document.getElementById('lblStartTime').textContent = t.startTime;
+  document.getElementById('lblNowTime').textContent = t.nowTime;
+  document.getElementById('lblElapsed').textContent = t.elapsed;
+  document.getElementById('btnUpd').textContent = t.btnUpd;
+
+  // 選択詳細ボックス
+  document.getElementById('lblResTitle').textContent = t.resTitle;
+  document.getElementById('lblRStart').textContent = t.startTime;
+  document.getElementById('lblREnd').textContent = t.endTime;
+
+  // 設定モーダル
+  document.getElementById('lblSettingHdr').textContent = t.settingHdr;
+  var elBasicTitle = document.getElementById('lblBasicCfgTitle');
+  if(elBasicTitle) elBasicTitle.textContent = t.basicCfgTitle;
+  var elBasicDesc = document.getElementById('lblBasicCfgDesc');
+  if(elBasicDesc) elBasicDesc.textContent = t.basicCfgDesc;
+  var elStoreLabel = document.getElementById('lblStoreName');
+  if(elStoreLabel) elStoreLabel.textContent = t.storeNameLabel;
+  var elApplyAll = document.getElementById('btnApplyAllText');
+  if(elApplyAll) elApplyAll.textContent = t.btnApplyAll;
+  var elEditCourses = document.getElementById('lblEditCoursesTitle');
+  if(elEditCourses) elEditCourses.textContent = t.editCoursesTitle;
+  var elAddCourse = document.getElementById('btnAddCourse');
+  if(elAddCourse) elAddCourse.textContent = t.btnAddCourse;
+  var elResetMain = document.getElementById('btnResetMain');
+  if(elResetMain) elResetMain.textContent = t.btnReset;
+  var elSaveMain = document.getElementById('btnSaveMain');
+  if(elSaveMain) elSaveMain.textContent = t.btnSave;
+
+  // 単位表記
+  var yenLabels = document.querySelectorAll('.unit-yen-lbl');
+  yenLabels.forEach(function(el){ el.textContent = t.yenUnit; });
+
+  // プレースホルダー更新
+  var item1Input = document.getElementById('cfg-item1-name');
+  if(item1Input) item1Input.placeholder = t.cfgItem1Placeholder;
+  var unitInput = document.getElementById('cfg-unit-name');
+  if(unitInput) unitInput.placeholder = t.cfgUnitPlaceholder;
+
+  for(var num = 2; num <= 5; num++){
+    var staffInput = document.getElementById('cfg-item' + num + '-name');
+    if(staffInput) staffInput.placeholder = t.cfgNamePlaceholder;
+  }
+
+  var yenInputs = document.querySelectorAll('.inner-yen');
+  yenInputs.forEach(function(el){ el.placeholder = t.cfgPlusMinusPlaceholder; });
+
+  var modalEl = document.getElementById('settingModal');
+  if(modalEl && modalEl.classList.contains('open')){
+    populateModalFromState();
+  }
+}
+
+function buildFilters(){
+  var catSet = {};
+  for(var i=0; i<appState.courses.length; i++){
+    if(appState.courses[i].name) catSet[appState.courses[i].name] = true;
+  }
+  var cats = Object.keys(catSet);
+  var fRow = document.getElementById('filterRow');
+  fRow.innerHTML = '';
+  
+  var t = I18N[currentLang];
+  var allTab = document.createElement('div');
+  allTab.className = 'ftab' + (currentFilter==='all'?' on':'');
+  allTab.textContent = t.all;
+  allTab.onclick = function(){ sf('all'); };
+  fRow.appendChild(allTab);
+
+  cats.forEach(function(cName){
+    var tab = document.createElement('div');
+    tab.className = 'ftab' + (currentFilter===cName?' on':'');
+    tab.textContent = cName;
+    tab.onclick = function(){ sf(cName); };
+    fRow.appendChild(tab);
+  });
+}
+
+function sf(cat){
+  currentFilter = cat;
+  buildFilters();
+  renderMainList();
+}
+
+function renderMainList(){
+  var t = I18N[currentLang];
+  var l = document.getElementById('clist');
+  l.innerHTML = '';
+
+  var groupsByMinutes = {};
+  var minutesOrder = [];
+
+  for(var i=0; i<appState.courses.length; i++){
+    var c = appState.courses[i];
+    if(currentFilter !== 'all' && c.name !== currentFilter) continue;
+
+    var mVal = parseInt(c.m) || 0;
+    if(!groupsByMinutes[mVal]){
+      groupsByMinutes[mVal] = [];
+      minutesOrder.push(mVal);
+    }
+    groupsByMinutes[mVal].push(c);
+  }
+
+  minutesOrder.sort(function(a,b){ return a - b; });
+
+  var baseStart = getEffectiveStartTime();
+
+  minutesOrder.forEach(function(mVal){
+    var cList = groupsByMinutes[mVal];
+    if(!cList || cList.length === 0) return;
+
+    var row = document.createElement('div');
+    row.className = 'tg-row';
+
+    var calcTimeText = '→ ' + fmt(addM(baseStart, mVal));
+
+    var leftCol = document.createElement('div');
+    leftCol.className = 'tg-time-col';
+    leftCol.innerHTML = 
+      '<div class="tg-min">' + mVal + '<span class="tg-unit">' + t.minUnit + '</span></div>'
+      + '<div class="tg-calc">' + calcTimeText + '</div>';
+    row.appendChild(leftCol);
+
+    var rightCol = document.createElement('div');
+    rightCol.className = 'tg-items-col';
+
+    cList.forEach(function(c){
+      var btn = document.createElement('div');
+      var thisKey = ckey(c);
+      var isSelected = (selectedCourseKey === thisKey);
+      btn.className = 'tg-item-btn' + (isSelected ? ' selected' : '');
+
+      var p1 = parseInt(c.price) || 0;
+
+      btn.innerHTML = 
+        '<span class="c-badge ' + nbadge(c.name) + '">' + c.name + '</span>'
+        + '<span class="tg-price">' + yen(p1) + '</span>';
+
+      btn.onclick = function(){
+        selectCourse(c);
+      };
+
+      rightCol.appendChild(btn);
+    });
+
+    row.appendChild(rightCol);
+    l.appendChild(row);
+  });
+}
+
+function selectCourse(c){
+  selectedCourseData = c;
+  selectedCourseKey = ckey(c);
+
+  var baseStart = getEffectiveStartTime();
+  var ss = fmt(baseStart);
+  var es = fmt(addM(baseStart, c.m));
+
+  showRes(c, ss, es);
+  renderMainList();
+}
+
+function showRes(c, ss, es){
+  selectedCourseData = c;
+  var t = I18N[currentLang];
+  document.getElementById('rC').textContent = c.m + t.courseLabel + c.name;
+  document.getElementById('rStart').textContent = ss;
+  document.getElementById('rEnd').textContent = es;
+
+  var p1 = parseInt(c.price) || 0;
+  var unitVal = (c.m > 0 && p1) ? Math.round(p1 / c.m) : 0;
+  var bs = appState.basicSettings;
+
+  var labelItem1 = resolveItemName('basePrice', bs.item1Name);
+  var labelItem2 = resolveItemName('staffA', bs.item2.name);
+  var labelItem3 = resolveItemName('staffB', bs.item3.name);
+  var labelItem4 = resolveItemName('staffC', bs.item4.name);
+  var labelItem5 = resolveItemName('custom5', bs.item5.name);
+  var labelUnit  = resolveItemName('unitPrice', bs.unitName);
+
+  var rpBox = document.getElementById('resPrices');
+  rpBox.innerHTML = 
+    '<div class="rp"><div class="rp-lbl">' + labelItem1 + '</div><div class="rp-val hl-base">' + yen(p1) + '</div></div>'
+    + '<div class="rp"><div class="rp-lbl">' + labelItem2 + '</div><div class="rp-val hl-staff-a">' + (c.a!==''?yen(c.a):'—') + '</div></div>'
+    + '<div class="rp"><div class="rp-lbl">' + labelItem3 + '</div><div class="rp-val hl-staff-b">' + (c.b!==''?yen(c.b):'—') + '</div></div>'
+    + '<div class="rp"><div class="rp-lbl">' + labelItem4 + '</div><div class="rp-val hl-staff-c">' + (c.c!==''?yen(c.c):'—') + '</div></div>'
+    + '<div class="rp"><div class="rp-lbl">' + labelItem5 + '</div><div class="rp-val hl-staff-d">' + (c.d!==''?yen(c.d):'—') + '</div></div>'
+    + '<div class="rp"><div class="rp-lbl">' + labelUnit + '</div><div class="rp-val hl-unit">' + (unitVal ? '¥' + unitVal : '—') + '</div></div>';
+
+  document.getElementById('res').classList.add('on');
+}
+
+function tick(){
+  var t = I18N[currentLang];
+  var now = new Date();
+  var f = fmt(now);
+  document.getElementById('liveTime').textContent = f;
+  document.getElementById('nowTime').textContent = f;
+  if(st){
+    var diff = Math.floor((now - st) / 60000);
+    document.getElementById('elapsed').textContent = diff + ' ' + t.minUnit;
+    renderMainList();
+  }
+}
+
+document.getElementById('btnUpd').onclick = function(){
+  st = new Date();
+  document.getElementById('startTime').textContent = fmt(st);
+  
+  if(selectedCourseData){
+    var baseStart = getEffectiveStartTime();
+    var ss = fmt(baseStart);
+    var es = fmt(addM(baseStart, selectedCourseData.m));
+    showRes(selectedCourseData, ss, es);
+  }
+  
+  renderMainList();
+  if(iv) clearInterval(iv);
+  iv = setInterval(tick, 30000);
+  tick();
+};
+
+// ============================================================
+// 設定モーダル ロジック
+// ============================================================
+var modal = document.getElementById('settingModal');
+
+document.getElementById('btnOpenSetting').onclick = function(){
+  populateModalFromState();
+  modal.classList.add('open');
+};
+
+document.getElementById('btnCloseSetting').onclick = function(){
+  modal.classList.remove('open');
+};
+
+function formatLabelText(name, pct, yenVal){
+  var parts = [];
+  var t = I18N[currentLang];
+  if(pct !== "" && pct !== undefined && pct != null) parts.push(pct + "%");
+  if(yenVal !== "" && yenVal !== undefined && yenVal != null && parseFloat(yenVal) !== 0){
+    var y = parseFloat(yenVal);
+    parts.push((y > 0 ? "+" : "") + y + t.yenUnit);
+  }
+  return parts.length > 0 ? `${name} (${parts.join(" ")})` : name;
+}
+
+function computeStaffPay(basePrice, pctVal, yenVal) {
+  var p = parseFloat(pctVal);
+  var y = parseFloat(yenVal);
+  var hasPct = !isNaN(p);
+  var hasYen = !isNaN(y);
+
+  if(!hasPct && !hasYen) return "";
+
+  var result = 0;
+  if(hasPct) result += basePrice * (p / 100.0);
+  if(hasYen) result += y;
+
+  result = Math.round(result / 100.0) * 100;
+  return result;
+}
+
+function autoRecalcAll(){
+  applyBasicSettingsToAllCourses(false);
+}
+
+function recalcCard(element){
+  var card = element.closest(".course-card");
+  if(!card) return;
+
+  var time = parseInt(card.querySelector(".input-time").value) || 0;
+  var price = parseInt(card.querySelector(".input-base").value) || 0;
+
+  var unitElem = card.querySelector(".unit-val");
+  if(unitElem){
+    unitElem.textContent = time > 0 ? "¥" + Math.round(price / time) : "¥0";
+  }
+
+  var pctA = document.getElementById("cfg-item2-pct").value;
+  var yenA = document.getElementById("cfg-item2-yen").value;
+  var pctB = document.getElementById("cfg-item3-pct").value;
+  var yenB = document.getElementById("cfg-item3-yen").value;
+  var pctC = document.getElementById("cfg-item4-pct").value;
+  var yenC = document.getElementById("cfg-item4-yen").value;
+  var pctD = document.getElementById("cfg-item5-pct").value;
+  var yenD = document.getElementById("cfg-item5-yen").value;
+
+  var inputA = card.querySelector(".input-staff-a");
+  var inputB = card.querySelector(".input-staff-b");
+  var inputC = card.querySelector(".input-staff-c");
+  var inputD = card.querySelector(".input-staff-d");
+
+  var valA = computeStaffPay(price, pctA, yenA);
+  if(inputA && valA !== "") inputA.value = valA;
+
+  var valB = computeStaffPay(price, pctB, yenB);
+  if(inputB && valB !== "") inputB.value = valB;
+
+  var valC = computeStaffPay(price, pctC, yenC);
+  if(inputC && valC !== "") inputC.value = valC;
+
+  var valD = computeStaffPay(price, pctD, yenD);
+  if(inputD) inputD.value = valD !== "" ? valD : "";
+}
+
+function applyBasicSettingsToAllCourses(showToastFlag){
+  var t = I18N[currentLang];
+  var nameA = document.getElementById("cfg-item2-name").value || t.staffA;
+  var pctA = document.getElementById("cfg-item2-pct").value;
+  var yenA = document.getElementById("cfg-item2-yen").value;
+
+  var nameB = document.getElementById("cfg-item3-name").value || t.staffB;
+  var pctB = document.getElementById("cfg-item3-pct").value;
+  var yenB = document.getElementById("cfg-item3-yen").value;
+
+  var nameC = document.getElementById("cfg-item4-name").value || t.staffC;
+  var pctC = document.getElementById("cfg-item4-pct").value;
+  var yenC = document.getElementById("cfg-item4-yen").value;
+
+  var nameD = document.getElementById("cfg-item5-name").value || t.custom5;
+  var pctD = document.getElementById("cfg-item5-pct").value;
+  var yenD = document.getElementById("cfg-item5-yen").value;
+
+  var cards = document.querySelectorAll(".course-card");
+  cards.forEach(function(card){
+    var time = parseInt(card.querySelector(".input-time").value) || 0;
+    var price = parseInt(card.querySelector(".input-base").value) || 0;
+
+    var unitElem = card.querySelector(".unit-val");
+    if(unitElem){
+      unitElem.textContent = time > 0 ? "¥" + Math.round(price / time) : "¥0";
+    }
+
+    var lblA = card.querySelector(".lbl-staff-a");
+    var lblB = card.querySelector(".lbl-staff-b");
+    var lblC = card.querySelector(".lbl-staff-c");
+    var lblD = card.querySelector(".lbl-staff-d");
+
+    if(lblA) lblA.textContent = formatLabelText(nameA, pctA, yenA);
+    if(lblB) lblB.textContent = formatLabelText(nameB, pctB, yenB);
+    if(lblC) lblC.textContent = formatLabelText(nameC, pctC, yenC);
+    if(lblD) lblD.textContent = formatLabelText(nameD, pctD, yenD);
+
+    var inputA = card.querySelector(".input-staff-a");
+    var inputB = card.querySelector(".input-staff-b");
+    var inputC = card.querySelector(".input-staff-c");
+    var inputD = card.querySelector(".input-staff-d");
+
+    var valA = computeStaffPay(price, pctA, yenA);
+    if(inputA && valA !== "") inputA.value = valA;
+
+    var valB = computeStaffPay(price, pctB, yenB);
+    if(inputB && valB !== "") inputB.value = valB;
+
+    var valC = computeStaffPay(price, pctC, yenC);
+    if(inputC && valC !== "") inputC.value = valC;
+
+    var valD = computeStaffPay(price, pctD, yenD);
+    if(inputD) inputD.value = valD !== "" ? valD : "";
+  });
+
+  if(showToastFlag){
+    showToast(t.appliedToast);
+  }
+}
+
+function showToast(msg){
+  var toast = document.getElementById("save-toast");
+  if(toast){
+    toast.textContent = msg;
+    toast.style.display = "block";
+    setTimeout(function(){ toast.style.display = "none"; }, 2500);
+  }
+}
+
+function deleteCard(btn){
+  var t = I18N[currentLang];
+  var card = btn.closest(".course-card");
+  if(card && confirm(t.deleteConfirm)){
+    card.remove();
+  }
+}
+
+function addNewCourse(){
+  var t = I18N[currentLang];
+  var container = document.getElementById("course-cards-container");
+  var base = 6000;
+  var time = 30;
+
+  var nameA = document.getElementById("cfg-item2-name").value || t.staffA;
+  var pctA = document.getElementById("cfg-item2-pct").value;
+  var yenA = document.getElementById("cfg-item2-yen").value;
+
+  var nameB = document.getElementById("cfg-item3-name").value || t.staffB;
+  var pctB = document.getElementById("cfg-item3-pct").value;
+  var yenB = document.getElementById("cfg-item3-yen").value;
+
+  var nameC = document.getElementById("cfg-item4-name").value || t.staffC;
+  var pctC = document.getElementById("cfg-item4-pct").value;
+  var yenC = document.getElementById("cfg-item4-yen").value;
+
+  var nameD = document.getElementById("cfg-item5-name").value || t.custom5;
+  var pctD = document.getElementById("cfg-item5-pct").value;
+  var yenD = document.getElementById("cfg-item5-yen").value;
+
+  var valA = computeStaffPay(base, pctA, yenA);
+  var valB = computeStaffPay(base, pctB, yenB);
+  var valC = computeStaffPay(base, pctC, yenC);
+  var valD = computeStaffPay(base, pctD, yenD);
+
+  var newCard = document.createElement("div");
+  newCard.className = "course-card";
+  newCard.innerHTML = `
+    <div class="card-row-top">
+      <div class="time-wrap">
+        <input type="number" class="input-time" value="${time}" oninput="recalcCard(this)">
+        <span class="time-unit">${t.minUnit}</span>
+      </div>
+      <input type="text" class="input-course-name" value="${t.newCourseName}" placeholder="${t.courseNamePlaceholder}">
+      <div class="unit-badge">
+        <span class="badge-sub">${t.cardUnitPrice}</span>
+        <span class="badge-main unit-val">¥${Math.round(base / time)}</span>
+      </div>
+      <button type="button" class="btn-del" onclick="deleteCard(this)">${t.cardDelete}</button>
+    </div>
+    <div class="card-row-bottom">
+      <div class="amt-col">
+        <span class="amt-label lbl-base">${t.cardBasePrice}</span>
+        <input type="number" class="input-amt input-base" value="${base}" oninput="recalcCard(this)">
+      </div>
+      <div class="amt-col">
+        <span class="amt-label lbl-staff-a">${formatLabelText(nameA, pctA, yenA)}</span>
+        <input type="number" class="input-amt input-staff-a" value="${valA}">
+      </div>
+      <div class="amt-col">
+        <span class="amt-label lbl-staff-b">${formatLabelText(nameB, pctB, yenB)}</span>
+        <input type="number" class="input-amt input-staff-b" value="${valB}">
+      </div>
+      <div class="amt-col">
+        <span class="amt-label lbl-staff-c">${formatLabelText(nameC, pctC, yenC)}</span>
+        <input type="number" class="input-amt input-staff-c" value="${valC}">
+      </div>
+      <div class="amt-col">
+        <span class="amt-label lbl-staff-d">${formatLabelText(nameD, pctD, yenD)}</span>
+        <input type="number" class="input-amt input-staff-d" value="${valD}" placeholder="-">
+      </div>
+    </div>
+  `;
+  container.appendChild(newCard);
+  newCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function populateModalFromState(){
+  var t = I18N[currentLang];
+  var bs = appState.basicSettings;
+
+  document.getElementById("setting-store-name").value = bs.storeName || "Thai Topaz";
+
+  // ① 基本コース料金 ＆ ② 時間単価(分)
+  var input1 = document.getElementById("cfg-item1-name");
+  input1.value = resolveItemName('baseCoursePrice', bs.item1Name);
+  input1.placeholder = t.cfgItem1Placeholder;
+
+  var inputUnit = document.getElementById("cfg-unit-name");
+  inputUnit.value = resolveItemName('unitPrice', bs.unitName);
+  inputUnit.placeholder = t.cfgUnitPlaceholder;
+
+  // ③ STAFF(A)
+  var input2 = document.getElementById("cfg-item2-name");
+  input2.value = resolveItemName('staffA', bs.item2.name);
+  input2.placeholder = t.cfgNamePlaceholder;
+  document.getElementById("cfg-item2-pct").value = bs.item2.pct != null ? bs.item2.pct : "50";
+  document.getElementById("cfg-item2-yen").value = bs.item2.yen != null ? bs.item2.yen : "";
+
+  // ④ STAFF(B)
+  var input3 = document.getElementById("cfg-item3-name");
+  input3.value = resolveItemName('staffB', bs.item3.name);
+  input3.placeholder = t.cfgNamePlaceholder;
+  document.getElementById("cfg-item3-pct").value = bs.item3.pct != null ? bs.item3.pct : "50";
+  document.getElementById("cfg-item3-yen").value = bs.item3.yen != null ? bs.item3.yen : "";
+
+  // ⑤ STAFF(C)
+  var input4 = document.getElementById("cfg-item4-name");
+  input4.value = resolveItemName('staffC', bs.item4.name);
+  input4.placeholder = t.cfgNamePlaceholder;
+  document.getElementById("cfg-item4-pct").value = bs.item4.pct != null ? bs.item4.pct : "50";
+  document.getElementById("cfg-item4-yen").value = bs.item4.yen != null ? bs.item4.yen : "";
+
+  // ⑥ STAFF(D)
+  var input5 = document.getElementById("cfg-item5-name");
+  input5.value = resolveItemName('custom5', bs.item5.name);
+  input5.placeholder = t.cfgNamePlaceholder;
+  document.getElementById("cfg-item5-pct").value = bs.item5.pct != null ? bs.item5.pct : "";
+  document.getElementById("cfg-item5-yen").value = bs.item5.yen != null ? bs.item5.yen : "";
+
+  // プレースホルダー（±円 / ±¥ / ±เยน）
+  var yenInputs = document.querySelectorAll(".inner-yen");
+  yenInputs.forEach(function(el){ el.placeholder = t.cfgPlusMinusPlaceholder; });
+
+  var yenLabels = document.querySelectorAll(".unit-yen-lbl");
+  yenLabels.forEach(function(el){ el.textContent = t.yenUnit; });
+
+  var container = document.getElementById("course-cards-container");
+  container.innerHTML = "";
+
+  var nameA = resolveItemName('staffA', bs.item2.name);
+  var pctA = bs.item2.pct;
+  var yenA = bs.item2.yen;
+
+  var nameB = resolveItemName('staffB', bs.item3.name);
+  var pctB = bs.item3.pct;
+  var yenB = bs.item3.yen;
+
+  var nameC = resolveItemName('staffC', bs.item4.name);
+  var pctC = bs.item4.pct;
+  var yenC = bs.item4.yen;
+
+  var nameD = resolveItemName('custom5', bs.item5.name);
+  var pctD = bs.item5.pct;
+  var yenD = bs.item5.yen;
+
+  appState.courses.forEach(function(c){
+    var time = parseInt(c.m) || 0;
+    var price = parseInt(c.price) || 0;
+    var unitPrice = time > 0 ? Math.round(price / time) : 0;
+
+    var card = document.createElement("div");
+    card.className = "course-card";
+    card.innerHTML = `
+      <div class="card-row-top">
+        <div class="time-wrap">
+          <input type="number" class="input-time" value="${time}" oninput="recalcCard(this)">
+          <span class="time-unit">${t.minUnit}</span>
+        </div>
+        <input type="text" class="input-course-name" value="${c.name || ''}" placeholder="${t.courseNamePlaceholder}">
+        <div class="unit-badge">
+          <span class="badge-sub">${t.cardUnitPrice}</span>
+          <span class="badge-main unit-val">¥${unitPrice}</span>
+        </div>
+        <button type="button" class="btn-del" onclick="deleteCard(this)">${t.cardDelete}</button>
+      </div>
+      <div class="card-row-bottom">
+        <div class="amt-col">
+          <span class="amt-label lbl-base">${t.cardBasePrice}</span>
+          <input type="number" class="input-amt input-base" value="${price}" oninput="recalcCard(this)">
+        </div>
+        <div class="amt-col">
+          <span class="amt-label lbl-staff-a">${formatLabelText(nameA, pctA, yenA)}</span>
+          <input type="number" class="input-amt input-staff-a" value="${c.a != null ? c.a : ''}">
+        </div>
+        <div class="amt-col">
+          <span class="amt-label lbl-staff-b">${formatLabelText(nameB, pctB, yenB)}</span>
+          <input type="number" class="input-amt input-staff-b" value="${c.b != null ? c.b : ''}">
+        </div>
+        <div class="amt-col">
+          <span class="amt-label lbl-staff-c">${formatLabelText(nameC, pctC, yenC)}</span>
+          <input type="number" class="input-amt input-staff-c" value="${c.c != null ? c.c : ''}">
+        </div>
+        <div class="amt-col">
+          <span class="amt-label lbl-staff-d">${formatLabelText(nameD, pctD, yenD)}</span>
+          <input type="number" class="input-amt input-staff-d" value="${c.d != null ? c.d : ''}" placeholder="-">
+        </div>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function saveAllSettings(){
+  var t = I18N[currentLang];
+  try {
+    var basicSettings = {
+      storeName: document.getElementById("setting-store-name").value.trim() || "Thai Topaz",
+      item1Name: document.getElementById("cfg-item1-name").value.trim() || t.baseCoursePrice,
+      item2: {
+        name: document.getElementById("cfg-item2-name").value.trim() || t.staffA,
+        pct: document.getElementById("cfg-item2-pct").value.trim(),
+        yen: document.getElementById("cfg-item2-yen").value.trim()
+      },
+      item3: {
+        name: document.getElementById("cfg-item3-name").value.trim() || t.staffB,
+        pct: document.getElementById("cfg-item3-pct").value.trim(),
+        yen: document.getElementById("cfg-item3-yen").value.trim()
+      },
+      item4: {
+        name: document.getElementById("cfg-item4-name").value.trim() || t.staffC,
+        pct: document.getElementById("cfg-item4-pct").value.trim(),
+        yen: document.getElementById("cfg-item4-yen").value.trim()
+      },
+      item5: {
+        name: document.getElementById("cfg-item5-name").value.trim() || t.custom5,
+        pct: document.getElementById("cfg-item5-pct").value.trim(),
+        yen: document.getElementById("cfg-item5-yen").value.trim()
+      },
+      unitName: document.getElementById("cfg-unit-name").value.trim() || t.unitPrice
+    };
+
+    var courses = [];
+    var cards = document.querySelectorAll(".course-card");
+    cards.forEach(function(card){
+      courses.push({
+        m: parseInt(card.querySelector(".input-time").value) || 0,
+        name: card.querySelector(".input-course-name").value.trim() || t.all,
+        price: parseInt(card.querySelector(".input-base").value) || 0,
+        a: card.querySelector(".input-staff-a").value.trim(),
+        b: card.querySelector(".input-staff-b").value.trim(),
+        c: card.querySelector(".input-staff-c").value.trim(),
+        d: card.querySelector(".input-staff-d").value.trim()
+      });
+    });
+
+    courses.sort(function(a,b){ return a.m - b.m; });
+
+    appState.basicSettings = basicSettings;
+    appState.courses = courses;
+
+    var payload = {
+      basicSettings: basicSettings,
+      courses: courses,
+      savedAt: new Date().toISOString()
+    };
+
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    localStorage.setItem("CH_SETTINGS", JSON.stringify(payload));
+
+    document.getElementById("storeNameText").textContent = basicSettings.storeName;
+    buildFilters();
+    renderMainList();
+
+    if(selectedCourseData){
+      var baseStart = getEffectiveStartTime();
+      var ss = fmt(baseStart);
+      var es = fmt(addM(baseStart, selectedCourseData.m));
+      showRes(selectedCourseData, ss, es);
+    }
+
+    modal.classList.remove('open');
+    showToast(t.saveToast);
+  } catch(err){
+    console.error("Save error:", err);
+    alert(t.saveError + err.message);
+  }
+}
+
+function resetToDefaults(){
+  var t = I18N[currentLang];
+  if(confirm(t.resetConfirm)){
+    appState.basicSettings = JSON.parse(JSON.stringify(DEFAULT_BASIC_SETTINGS));
+    appState.courses = JSON.parse(JSON.stringify(DEFAULT_COURSES));
+    populateModalFromState();
+  }
+}
+
+function loadSavedSettings(){
+  try {
+    var savedLang = localStorage.getItem('thai_topaz_lang');
+    if(savedLang && I18N[savedLang]) currentLang = savedLang;
+
+    var raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("CH_SETTINGS");
+    if(raw){
+      var parsed = JSON.parse(raw);
+      if(parsed.basicSettings) appState.basicSettings = parsed.basicSettings;
+      if(parsed.courses && Array.isArray(parsed.courses) && parsed.courses.length > 0){
+        appState.courses = parsed.courses;
+      }
+    }
+  } catch(e){
+    console.warn("Load error, using defaults:", e);
+  }
+
+  document.getElementById("storeNameText").textContent = appState.basicSettings.storeName || "Thai Topaz";
+  updateLangUI();
+  buildFilters();
+  renderMainList();
+}
+
+window.addEventListener("DOMContentLoaded", function(){
+  loadSavedSettings();
+  tick();
+  setInterval(function(){
+    if(!st){
+      var f = fmt(new Date());
+      document.getElementById('liveTime').textContent = f;
+      document.getElementById('nowTime').textContent = f;
+    }
+  }, 10000);
+});
+</script>
+</body>
+</html>
+
